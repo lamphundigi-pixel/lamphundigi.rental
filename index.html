@@ -41,23 +41,23 @@
     </script>
 
     <style>
-        /* Load Custom Font KcHelloDemo.ttf */
+        /* Load Custom Font KcHelloDemo.ttf from GitHub & Local Fallback */
         @font-face {
             font-family: 'KcHelloDemo';
-            src: url('KcHelloDemo.ttf') format('truetype');
+            src: url('./KcHelloDemo.ttf') format('truetype'),
+                 url('https://raw.githubusercontent.com/lamphundigi-pixel/lamphundigi.rental/main/KcHelloDemo.ttf') format('truetype');
             font-weight: normal;
             font-style: normal;
             font-display: swap;
         }
 
-        * {
-            font-family: 'KcHelloDemo', 'Prompt', 'Kanit', sans-serif;
+        html, body, *, *::before, *::after, button, input, select, textarea {
+            font-family: 'KcHelloDemo', 'Prompt', 'Kanit', sans-serif !important;
         }
 
         body {
             background-color: #121212;
             color: #FFFFFF;
-            font-family: 'KcHelloDemo', 'Prompt', 'Kanit', sans-serif;
             overflow-x: hidden;
         }
 
@@ -939,7 +939,7 @@
         // =========================================================================
         const GOOGLE_SHEET_ID = '1SqxZq0QO_QFkhrmFYrN6lXXsqcI2bSL_pqy3wwyPsNo';
         const ADMIN_CREDENTIALS = {
-            USERNAME: 'lamphundidi',
+            USERNAME: 'lamphundigi',
             PASSWORD: 'rental29112569'
         };
         const STORAGE_KEYS = {
