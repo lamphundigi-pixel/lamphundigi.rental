@@ -6,10 +6,10 @@
     <title>Lamphundigi.rental | ระบบเช่ากล้องระดับโปร</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Prompt, Kanit, Montserrat & Great Vibes for script accent -->
+    <!-- Google Fonts: Mali (Thai & Latin) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kanit:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -31,9 +31,9 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['KcHelloDemo', 'Prompt', 'Kanit', 'sans-serif'],
-                        display: ['KcHelloDemo', 'Montserrat', 'Prompt', 'sans-serif'],
-                        script: ['KcHelloDemo', 'Great Vibes', 'cursive'],
+                        sans: ['Mali', 'sans-serif'],
+                        display: ['Mali', 'sans-serif'],
+                        script: ['Mali', 'cursive'],
                     }
                 }
             }
@@ -41,18 +41,8 @@
     </script>
 
     <style>
-        /* Load Custom Font KcHelloDemo.ttf from GitHub & Local Fallback */
-        @font-face {
-            font-family: 'KcHelloDemo';
-            src: url('./KcHelloDemo.ttf') format('truetype'),
-                 url('https://raw.githubusercontent.com/lamphundigi-pixel/lamphundigi.rental/main/KcHelloDemo.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
-
         html, body, *, *::before, *::after, button, input, select, textarea {
-            font-family: 'KcHelloDemo', 'Prompt', 'Kanit', sans-serif !important;
+            font-family: 'Mali', sans-serif !important;
         }
 
         body {
@@ -80,8 +70,8 @@
         /* Diagonal Background Typography matching the World Photography Day poster */
         .diagonal-bg-text {
             position: absolute;
-            font-family: 'KcHelloDemo', 'Montserrat', sans-serif;
-            font-weight: 900;
+            font-family: 'Mali', sans-serif;
+            font-weight: 700;
             line-height: 0.88;
             letter-spacing: -0.02em;
             color: #FACC15;
