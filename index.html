@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lamphundigi.rental | ร้านเช่ากล้องลำพูนดิจิ</title>
+    <title>Lamphundigi.rental | ระบบเช่ากล้องระดับโปร</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt, Kanit, Montserrat & Great Vibes for script accent -->
@@ -128,11 +128,11 @@
                         <i class="fa-solid fa-camera-retro text-xl"></i>
                     </div>
                     <div>
-                        <div class="flex items-baseline gap-1.5">
-                            <span class="font-script text-2xl text-white leading-none">World</span>
-                            <span class="font-display font-black text-brand-yellow tracking-wider text-sm sm:text-base">PHOTOGRAPHY</span>
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-display font-black text-brand-yellow tracking-wide text-base sm:text-xl">Lamphundigi</span>
+                            <span class="font-display font-bold text-white text-sm sm:text-lg">.rental</span>
                         </div>
-                        <p class="text-[11px] text-gray-400 tracking-widest uppercase">Camera Rental Studio</p>
+                        <p class="text-[11px] text-gray-400 tracking-widest uppercase">Pro Camera Rental</p>
                     </div>
                 </div>
 
@@ -141,27 +141,43 @@
                     <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 bg-brand-yellow text-black font-semibold">
                         <i class="fa-solid fa-camera"></i> แคตตาล็อกเช่ากล้อง
                     </button>
-                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-5 py-2 rounded-full text-sm font-medium text-gray-300 hover:text-white transition-all flex items-center gap-2">
+                    <!-- Admin Only Tab: Dashboard & Returns -->
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn hidden px-5 py-2 rounded-full text-sm font-medium text-gray-300 hover:text-white transition-all flex items-center gap-2">
                         <i class="fa-solid fa-chart-pie"></i> สรุปยอด & การคืน
                         <span id="activeRentalsBadge" class="hidden bg-brand-red text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
                     </button>
-                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn px-5 py-2 rounded-full text-sm font-medium text-gray-300 hover:text-white transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved"></i> จัดการคลัง (Admin)
+                    <!-- Admin Only Tab: Inventory Management -->
+                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden px-5 py-2 rounded-full text-sm font-medium text-gray-300 hover:text-white transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-sliders"></i> จัดการคลังกล้อง
                     </button>
                 </div>
 
-                <!-- Google Sheet Sync Button -->
+                <!-- Right Action Area: Admin Login Button (Guest) OR Admin Google Sheet & Logout (Admin) -->
                 <div class="flex items-center gap-2">
-                    <button onclick="openSheetModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs sm:text-sm font-medium transition-all" title="เชื่อมต่อฐานข้อมูล Google Sheets">
-                        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <i class="fa-solid fa-table"></i>
-                        <span class="hidden sm:inline">Google Sheet</span>
+                    <!-- Guest Mode: Show only Admin Login Button -->
+                    <button id="guestAdminLoginBtn" onclick="openAdminLoginModal()"
+                            class="flex items-center gap-2 px-4 py-2 rounded-full bg-brand-dark hover:bg-brand-card border border-brand-border hover:border-brand-yellow text-gray-200 hover:text-brand-yellow text-xs sm:text-sm font-medium transition-all">
+                        <i class="fa-solid fa-user-shield text-brand-yellow"></i>
+                        <span>เข้าสู่ระบบ Admin</span>
                     </button>
+
+                    <!-- Admin Mode: Show Google Sheet Sync & Logout -->
+                    <div id="adminNavControls" class="hidden items-center gap-2">
+                        <button onclick="openSheetModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs sm:text-sm font-medium transition-all" title="เชื่อมต่อฐานข้อมูล Google Sheets">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <i class="fa-solid fa-table"></i>
+                            <span class="hidden sm:inline">Google Sheet</span>
+                        </button>
+                        <button onclick="logoutAdmin()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-red/15 hover:bg-brand-red text-brand-red hover:text-white border border-brand-red/40 text-xs sm:text-sm font-medium transition-all" title="ออกจากระบบ Admin">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span class="hidden sm:inline">ออก</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Mobile Navigation Tabs -->
-            <div class="flex md:hidden items-center justify-between gap-1 pb-3 overflow-x-auto">
+            <!-- Mobile Navigation Tabs (Visible only when Admin is logged in) -->
+            <div id="mobileAdminTabs" class="hidden md:hidden items-center justify-between gap-1 pb-3 overflow-x-auto">
                 <button onclick="switchTab('catalog')" id="m-nav-catalog" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-brand-yellow text-black text-center whitespace-nowrap">
                     <i class="fa-solid fa-camera mr-1"></i> เช่ากล้อง
                 </button>
@@ -169,7 +185,7 @@
                     <i class="fa-solid fa-chart-pie mr-1"></i> สรุป & คืน (<span id="mActiveRentalsCount">0</span>)
                 </button>
                 <button onclick="switchTab('admin')" id="m-nav-admin" class="flex-1 py-2 px-3 rounded-xl text-xs font-medium bg-brand-dark text-gray-300 border border-brand-border text-center whitespace-nowrap">
-                    <i class="fa-solid fa-sliders mr-1"></i> Admin
+                    <i class="fa-solid fa-sliders mr-1"></i> คลังกล้อง
                 </button>
             </div>
         </div>
@@ -186,10 +202,10 @@
             <div class="relative overflow-hidden bg-[#121212] border-b border-brand-border">
                 <!-- Diagonal Repeated Yellow Typography in Background -->
                 <div class="diagonal-bg-text -left-10 top-6 text-6xl sm:text-8xl lg:text-9xl">
-                    PHOTOGRAPHY DAY<br>
+                    LAMPHUNDIGI.RENTAL<br>
                     WORLD PHOTOGRAPHY<br>
                     CAMERA RENTAL PRO<br>
-                    PHOTOGRAPHY DAY
+                    LAMPHUNDIGI.RENTAL
                 </div>
 
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
@@ -200,7 +216,7 @@
                                 <!-- Subtle Yellow Glow Behind Camera -->
                                 <div class="absolute inset-4 rounded-full bg-brand-yellow/15 blur-3xl"></div>
                                 <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=85"
-                                     onerror="this.src='https://placehold.co/600x600/181818/FACC15?text=PRO+CAMERA'"
+                                     onerror="this.src='https://placehold.co/600x600/181818/FACC15?text=LAMPHUNDIGI.RENTAL'"
                                      alt="Professional Camera"
                                      class="relative z-10 w-full h-full object-cover rounded-3xl shadow-2xl border-2 border-brand-yellow/30 transform -rotate-3 hover:rotate-0 transition-transform duration-500">
                                 <!-- Floating Badge -->
@@ -220,15 +236,15 @@
 
                         <!-- Right: Poster Typography & CTA -->
                         <div class="lg:col-span-6 text-center lg:text-left">
-                            <p class="font-script text-4xl sm:text-5xl text-white mb-1 tracking-wide">World</p>
-                            <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-7xl text-brand-yellow tracking-tight leading-[0.95] uppercase">
-                                PHOTO<br>GRAPHY
+                            <p class="font-script text-4xl sm:text-5xl text-white mb-1 tracking-wide">World Photography</p>
+                            <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-6xl text-brand-yellow tracking-tight leading-[1.02] uppercase">
+                                LAMPHUN<br>DIGI
                             </h1>
                             <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-widest mt-1 mb-5">
-                                RENTAL
+                                .RENTAL
                             </h2>
                             <p class="text-gray-300 text-sm sm:text-base max-w-lg mx-auto lg:mx-0 mb-8 leading-relaxed">
-                                บริการให้เช่ากล้องดิจิทัล Mirrorless, DSLR และเลนส์ระดับมืออาชีพ ตรวจเช็กสภาพพร้อมใช้งาน 100% จองง่าย อนุมัติไว ตรวจสอบสถานะเรียลไทม์
+                                บริการให้เช่ากล้องดิจิทัล Mirrorless, DSLR และเลนส์ระดับมืออาชีพ โดย <strong class="text-brand-yellow">Lamphundigi.rental</strong> ตรวจเช็กสภาพพร้อมใช้งาน 100% จองง่าย อนุมัติไว
                             </p>
                             <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
                                 <button onclick="document.getElementById('catalogSection').scrollIntoView({behavior: 'smooth'})"
@@ -236,9 +252,10 @@
                                     <span>เลือกเช่ากล้องเลย</span>
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
-                                <button onclick="switchTab('dashboard')"
-                                        class="px-6 py-3.5 rounded-full border border-gray-600 hover:border-brand-yellow text-gray-200 hover:text-brand-yellow text-sm font-medium transition-all">
-                                    <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> เช็กสถานะการคืน
+                                <!-- Admin Quick Shortcut (Visible only when Admin is logged in) -->
+                                <button id="heroAdminReturnBtn" onclick="switchTab('dashboard')"
+                                        class="hidden px-6 py-3.5 rounded-full border border-brand-yellow/60 bg-brand-yellow/10 hover:bg-brand-yellow hover:text-black text-brand-yellow text-sm font-semibold transition-all">
+                                    <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> เช็กสถานะการคืน (Admin)
                                 </button>
                             </div>
                         </div>
@@ -392,8 +409,8 @@
             <div class="bg-brand-dark border border-brand-border rounded-2xl overflow-hidden">
                 <div class="p-5 sm:p-6 border-b border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 class="text-lg font-bold text-white">ประวัติการเช่า-คืน และบันทึกรายรับทั้งหมด</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">ตรวจสอบรายละเอียดผู้เช่า วันที่เช่า-คืน และสถานะการชำระเงิน</p>
+                        <h3 class="text-lg font-bold text-white">ประวัติการเช่า-คืน หลักฐานสลิป และบันทึกรายรับทั้งหมด</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">ตรวจสอบรายละเอียดผู้เช่า สลิปโอนเงิน วันที่เช่า-คืน และสถานะอุปกรณ์</p>
                     </div>
                     <select id="historyFilter" onchange="renderDashboard()" class="px-3.5 py-2 bg-[#121212] border border-brand-border rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-brand-yellow">
                         <option value="all">แสดงประวัติทั้งหมด</option>
@@ -409,7 +426,7 @@
                                 <th class="py-3.5 px-4">กล้อง / Serial #</th>
                                 <th class="py-3.5 px-4">ผู้ยืม / เบอร์โทร</th>
                                 <th class="py-3.5 px-4">ระยะเวลาเช่า</th>
-                                <th class="py-3.5 px-4">ยอดรวม</th>
+                                <th class="py-3.5 px-4">ยอดรวม / สลิป</th>
                                 <th class="py-3.5 px-4">สถานะ</th>
                                 <th class="py-3.5 px-4 text-right">จัดการ</th>
                             </tr>
@@ -427,45 +444,22 @@
              ===================================================================== -->
         <section id="tab-admin" class="tab-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
 
-            <!-- Admin Auth Gate -->
-            <div id="adminLoginGate" class="max-w-md mx-auto my-8 bg-brand-dark border border-brand-border rounded-3xl p-6 sm:p-8 shadow-2xl">
-                <div class="w-14 h-14 rounded-2xl bg-brand-yellow/15 text-brand-yellow flex items-center justify-center text-2xl mx-auto mb-4">
-                    <i class="fa-solid fa-user-shield"></i>
-                </div>
-                <h2 class="text-2xl font-bold text-center text-white">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
-                <p class="text-xs sm:text-sm text-gray-400 text-center mt-1.5 mb-6">
-                    สำหรับเพิ่มกล้องใหม่ แก้ไขรายละเอียด ราคาค่าเช่า และจัดการคลังอุปกรณ์
-                </p>
-
-                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-300 mb-1.5">รหัสผ่าน Admin</label>
-                        <input type="password" id="adminPasswordInput" value="admin1234" required
-                               class="w-full px-4 py-3 bg-[#121212] border border-brand-border rounded-xl text-white text-sm focus:outline-none focus:border-brand-yellow"
-                               placeholder="กรอกรหัสผ่าน...">
-                        <p class="text-[11px] text-brand-yellow mt-1.5">
-                            <i class="fa-solid fa-circle-info mr-1"></i> รหัสผ่านสำหรับทดสอบ: <code class="bg-black px-1.5 py-0.5 rounded font-bold">admin1234</code>
-                        </p>
-                    </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-black font-bold text-sm transition-all shadow-lg shadow-yellow-500/20">
-                        เข้าสู่โหมดจัดการคลังกล้อง
-                    </button>
-                </form>
-            </div>
-
-            <!-- Admin Workspace (Unlocked) -->
-            <div id="adminWorkspace" class="hidden">
+            <!-- Admin Workspace (Protected by Login) -->
+            <div id="adminWorkspace">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div>
-                        <span class="text-brand-yellow text-xs font-bold tracking-widest uppercase">ADMIN INVENTORY CONTROL</span>
+                        <span class="text-brand-yellow text-xs font-bold tracking-widest uppercase">LAMPHUNDIGI.RENTAL ADMIN</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">จัดการคลังกล้องและอุปกรณ์</h2>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <button onclick="openSheetModal()" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs sm:text-sm font-medium hover:bg-emerald-500/25 transition-all">
-                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Sync Google Sheet
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="switchTab('dashboard')" class="px-4 py-2 rounded-xl bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30 text-xs sm:text-sm font-medium hover:bg-brand-yellow hover:text-black transition-all">
+                            <i class="fa-solid fa-chart-pie mr-1.5"></i> สรุปยอด & การคืน
                         </button>
-                        <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-brand-card hover:bg-brand-border text-gray-300 text-xs sm:text-sm font-medium border border-brand-border transition-all">
-                            <i class="fa-solid fa-right-from-bracket mr-1.5"></i> ออกจากโหมด Admin
+                        <button onclick="openSheetModal()" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs sm:text-sm font-medium hover:bg-emerald-500/25 transition-all">
+                            <i class="fa-solid fa-table mr-1.5"></i> Google Sheet
+                        </button>
+                        <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-brand-card hover:bg-brand-red text-gray-300 hover:text-white text-xs sm:text-sm font-medium border border-brand-border transition-all">
+                            <i class="fa-solid fa-right-from-bracket mr-1.5"></i> ออกจากระบบ Admin
                         </button>
                     </div>
                 </div>
@@ -601,20 +595,61 @@
     <footer class="bg-[#0D0D0D] border-t border-brand-border py-8 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
             <div class="flex items-center gap-2">
-                <span class="font-script text-xl text-white">World</span>
-                <span class="font-display font-bold text-brand-yellow">PHOTOGRAPHY RENTAL</span>
+                <span class="font-display font-black text-brand-yellow text-sm">Lamphundigi</span>
+                <span class="font-display font-bold text-white text-sm">.rental</span>
                 <span>&copy; 2026 All Rights Reserved.</span>
             </div>
             <div class="flex items-center gap-4">
-                <a href="https://docs.google.com/spreadsheets/d/1SqxZq0QO_QFkhrmFYrN6lXXsqcI2bSL_pqy3wwyPsNo/edit?gid=0#gid=0" target="_blank" class="hover:text-brand-yellow transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดฐานข้อมูล Google Sheets
-                </a>
+                <span class="text-gray-500">บริการให้เช่ากล้องและเลนส์คุณภาพเยี่ยม</span>
             </div>
         </div>
     </footer>
 
     <!-- =========================================================================
-         MODAL 1: RENT CAMERA MODAL
+         MODAL 0: ADMIN LOGIN MODAL (Username & Password)
+         ========================================================================= -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-brand-dark border border-brand-border rounded-3xl max-w-md w-full p-6 sm:p-8 relative shadow-2xl">
+            <button onclick="closeAdminLoginModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-brand-card hover:bg-brand-border text-gray-400 hover:text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-brand-yellow/15 text-brand-yellow flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-center text-white">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
+            <p class="text-xs sm:text-sm text-gray-400 text-center mt-1 mb-6">
+                Lamphundigi.rental Management System
+            </p>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">ชื่อผู้ใช้ (Username)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="adminUsernameInput" required autocomplete="username"
+                               class="w-full pl-10 pr-4 py-3 bg-[#121212] border border-brand-border rounded-xl text-white text-sm focus:outline-none focus:border-brand-yellow"
+                               placeholder="กรอก Username...">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">รหัสผ่าน (Password)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="password" id="adminPasswordInput" required autocomplete="current-password"
+                               class="w-full pl-10 pr-4 py-3 bg-[#121212] border border-brand-border rounded-xl text-white text-sm focus:outline-none focus:border-brand-yellow"
+                               placeholder="กรอก Password...">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-black font-bold text-sm transition-all shadow-lg shadow-yellow-500/20 mt-2">
+                    <i class="fa-solid fa-right-to-bracket mr-1.5"></i> เข้าสู่ระบบ Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 1: RENT CAMERA MODAL (WITH OPTIONAL BANK SLIP UPLOAD)
          ========================================================================= -->
     <div id="rentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-brand-dark border border-brand-border rounded-3xl max-w-lg w-full p-6 sm:p-7 relative shadow-2xl my-auto">
@@ -636,6 +671,7 @@
 
             <form id="rentForm" onsubmit="handleConfirmRental(event)" class="space-y-4">
                 <input type="hidden" id="rentCameraId">
+                <input type="hidden" id="rentSlipBase64">
 
                 <div>
                     <label class="block text-xs font-medium text-gray-300 mb-1">ชื่อ-นามสกุล ผู้ยืม <span class="text-brand-red">*</span></label>
@@ -674,6 +710,42 @@
                     </div>
                 </div>
 
+                <!-- Optional Bank Slip Upload -->
+                <div class="bg-[#121212] border border-dashed border-brand-border hover:border-brand-yellow/60 rounded-2xl p-4 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-semibold text-gray-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-receipt text-brand-yellow"></i>
+                            แนบสลิปโอนเงินธนาคาร <span class="text-[11px] font-normal text-gray-400">(ไม่บังคับ / แนบทีหลังได้)</span>
+                        </label>
+                    </div>
+
+                    <!-- Upload Button State -->
+                    <div id="slipUploadPrompt">
+                        <label class="cursor-pointer flex flex-col items-center justify-center py-3 px-4 rounded-xl bg-brand-dark hover:bg-brand-card border border-brand-border text-center transition-all">
+                            <i class="fa-solid fa-cloud-arrow-up text-xl text-brand-yellow mb-1"></i>
+                            <span class="text-xs font-medium text-gray-300">คลิกเพื่อเลือกรูปสลิปโอนเงิน</span>
+                            <span class="text-[10px] text-gray-500 mt-0.5">รองรับไฟล์ JPG, PNG (สามารถกดยืนยันโดยไม่ต้องแนบได้)</span>
+                            <input type="file" id="rentSlipFileInput" accept="image/*" onchange="handleSlipUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Preview State (When image is selected) -->
+                    <div id="slipPreviewContainer" class="hidden items-center justify-between gap-3 bg-brand-dark p-2.5 rounded-xl border border-emerald-500/40">
+                        <div class="flex items-center gap-3">
+                            <img id="rentSlipPreviewImg" src="" alt="สลิปโอนเงิน" class="w-14 h-14 rounded-lg object-cover border border-brand-border bg-black">
+                            <div>
+                                <p class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check"></i> แนบสลิปเรียบร้อยแล้ว
+                                </p>
+                                <p id="rentSlipFileName" class="text-[11px] text-gray-400 truncate max-w-[180px]">slip.jpg</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeSelectedSlip()" class="px-2.5 py-1.5 rounded-lg bg-brand-red/15 hover:bg-brand-red text-brand-red hover:text-white text-xs font-medium transition-colors" title="ลบรูปสลิป">
+                            <i class="fa-solid fa-trash"></i> ลบ
+                        </button>
+                    </div>
+                </div>
+
                 <button type="submit" class="w-full py-3.5 rounded-full btn-poster-red text-white font-bold text-sm uppercase tracking-wider">
                     ยืนยันการเช่ากล้อง
                 </button>
@@ -682,24 +754,62 @@
     </div>
 
     <!-- =========================================================================
-         MODAL 2: CONFIRM RETURN MODAL (Replacing window.confirm)
+         MODAL 4: VIEW BANK SLIP MODAL (ADMIN ONLY)
          ========================================================================= -->
-    <div id="returnConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-brand-dark border border-brand-border rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
-            <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-4">
+    <div id="slipViewerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-brand-dark border border-brand-border rounded-3xl max-w-md w-full p-6 relative shadow-2xl text-center">
+            <button onclick="closeSlipViewer()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-brand-card hover:bg-brand-border text-gray-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white mb-1">หลักฐานการโอนเงิน (สลิปธนาคาร)</h3>
+            <p id="slipViewerInfo" class="text-xs text-brand-yellow mb-4"></p>
+            <div class="bg-black rounded-2xl p-2 border border-brand-border flex items-center justify-center max-h-[65vh] overflow-auto">
+                <img id="slipViewerImage" src="" alt="Bank Slip" class="max-w-full h-auto rounded-xl object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 2: CONFIRM RETURN CAMERA MODAL
+         ========================================================================= -->
+    <div id="returnModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-brand-dark border border-brand-border rounded-3xl max-w-md w-full p-6 relative shadow-2xl">
+            <button onclick="closeReturnModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-brand-card hover:bg-brand-border text-gray-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl mb-4">
                 <i class="fa-solid fa-camera-rotate"></i>
             </div>
-            <h3 class="text-xl font-bold text-white">ยืนยันการรับคืนกล้อง?</h3>
-            <p id="returnModalDesc" class="text-sm text-gray-400 mt-2 mb-6">
-                ตรวจสอบสภาพอุปกรณ์ครบถ้วนแล้ว สถานะกล้องจะเปลี่ยนกลับเป็น "ว่างพร้อมเช่า" ทันที
-            </p>
-            <input type="hidden" id="returnRentalId">
+            <h3 class="text-xl font-bold text-white">ยืนยันการรับคืนกล้อง</h3>
+            <p class="text-xs sm:text-sm text-gray-400 mt-1">กรุณาตรวจสอบสภาพตัวกล้อง เลนส์ แบตเตอรี่ และอุปกรณ์เสริมให้ครบถ้วนก่อนกดยืนยัน</p>
+
+            <div class="bg-[#121212] border border-brand-border rounded-2xl p-4 my-5 space-y-2 text-sm">
+                <input type="hidden" id="returnRentalId">
+                <div class="flex justify-between">
+                    <span class="text-gray-400">กล้องที่รับคืน:</span>
+                    <span id="returnCamName" class="font-bold text-white text-right"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Serial #:</span>
+                    <span id="returnCamSerial" class="font-mono text-gray-200"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">ผู้ส่งคืน:</span>
+                    <span id="returnBorrowerName" class="font-semibold text-brand-yellow"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">ยอดค่าเช่า:</span>
+                    <span id="returnTotalPrice" class="font-bold text-emerald-400"></span>
+                </div>
+            </div>
+
             <div class="flex gap-3">
-                <button onclick="closeReturnModal()" class="flex-1 py-2.5 rounded-xl bg-brand-card hover:bg-brand-border text-gray-300 text-sm font-medium transition-colors">
+                <button onclick="closeReturnModal()" class="flex-1 py-3 rounded-xl bg-brand-card hover:bg-brand-border text-gray-300 font-semibold text-sm transition-colors">
                     ยกเลิก
                 </button>
-                <button onclick="executeReturnCamera()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-sm transition-colors">
-                    ยืนยันรับคืนเรียบร้อย
+                <button onclick="executeReturnCamera()" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-sm transition-colors shadow-lg shadow-emerald-500/20">
+                    ยืนยันรับคืนเข้าคลัง
                 </button>
             </div>
         </div>
@@ -791,9 +901,9 @@
   
   if (data.rentals) {
     rentSheet.clear();
-    rentSheet.appendRow(["RentalID", "CameraID", "CameraName", "Serial", "Borrower", "Phone", "StartDate", "EndDate", "Days", "TotalPrice", "Status", "ReturnedDate"]);
+    rentSheet.appendRow(["RentalID", "CameraID", "CameraName", "Serial", "Borrower", "Phone", "StartDate", "EndDate", "Days", "TotalPrice", "SlipStatus", "Status", "ReturnedDate"]);
     data.rentals.forEach(function(r) {
-      rentSheet.appendRow([r.id, r.cameraId, r.cameraName, r.serial, r.borrowerName, r.borrowerPhone, r.startDate, r.endDate, r.days, r.totalPrice, r.status, r.returnedDate || "-"]);
+      rentSheet.appendRow([r.id, r.cameraId, r.cameraName, r.serial, r.borrowerName, r.borrowerPhone, r.startDate, r.endDate, r.days, r.totalPrice, r.slipImage ? "แนบสลิปแล้ว" : "ยังไม่แนบสลิป", r.status, r.returnedDate || "-"]);
     });
   }
   
@@ -815,11 +925,15 @@
         // CONFIGURATION & STATE MANAGEMENT
         // =========================================================================
         const GOOGLE_SHEET_ID = '1SqxZq0QO_QFkhrmFYrN6lXXsqcI2bSL_pqy3wwyPsNo';
+        const ADMIN_CREDENTIALS = {
+            USERNAME: 'lamphundidi',
+            PASSWORD: 'rental29112569'
+        };
         const STORAGE_KEYS = {
-            CAMERAS: 'wpr_cameras_v1',
-            RENTALS: 'wpr_rentals_v1',
-            ADMIN_AUTH: 'wpr_admin_logged_in',
-            SCRIPT_URL: 'wpr_apps_script_url'
+            CAMERAS: 'lpd_cameras_v1',
+            RENTALS: 'lpd_rentals_v1',
+            ADMIN_AUTH: 'lpd_admin_logged_in',
+            SCRIPT_URL: 'lpd_apps_script_url'
         };
 
         // Initial Realistic Demo Data (Pre-loaded so user can test immediately)
@@ -912,6 +1026,7 @@
                 endDate: '2026-11-30',
                 days: 3,
                 totalPrice: 3300,
+                slipImage: '',
                 status: 'active',
                 returnedDate: ''
             },
@@ -928,6 +1043,7 @@
                 endDate: '2026-12-01',
                 days: 3,
                 totalPrice: 3900,
+                slipImage: '',
                 status: 'active',
                 returnedDate: ''
             },
@@ -944,6 +1060,7 @@
                 endDate: '2026-11-22',
                 days: 2,
                 totalPrice: 3000,
+                slipImage: '',
                 status: 'returned',
                 returnedDate: '2026-11-22'
             }
@@ -953,35 +1070,37 @@
         let rentals = [];
 
         // =========================================================================
-        // INITIALIZATION
+        // INITIALIZATION & DATA PERSISTENCE
         // =========================================================================
-        window.onload = function() {
+        window.addEventListener('DOMContentLoaded', () => {
             loadData();
             checkAdminAuthState();
+            renderAll();
+
+            // Load saved Apps Script URL if available
             const savedScriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
             document.getElementById('appsScriptUrlInput').value = savedScriptUrl;
 
-            renderAll();
-            // Try silent background read from Google Sheet if public
+            // Attempt background read-sync from Google Sheet if public
             fetchFromGoogleSheet(true);
-        };
+        });
 
         function loadData() {
-            const savedCameras = localStorage.getItem(STORAGE_KEYS.CAMERAS);
-            const savedRentals = localStorage.getItem(STORAGE_KEYS.RENTALS);
+            const storedCameras = localStorage.getItem(STORAGE_KEYS.CAMERAS);
+            const storedRentals = localStorage.getItem(STORAGE_KEYS.RENTALS);
 
-            if (savedCameras) {
-                cameras = JSON.parse(savedCameras);
+            if (storedCameras) {
+                cameras = JSON.parse(storedCameras);
             } else {
                 cameras = [...defaultCameras];
-                saveData();
+                localStorage.setItem(STORAGE_KEYS.CAMERAS, JSON.stringify(cameras));
             }
 
-            if (savedRentals) {
-                rentals = JSON.parse(savedRentals);
+            if (storedRentals) {
+                rentals = JSON.parse(storedRentals);
             } else {
                 rentals = [...defaultRentals];
-                saveData();
+                localStorage.setItem(STORAGE_KEYS.RENTALS, JSON.stringify(rentals));
             }
         }
 
@@ -1001,9 +1120,19 @@
         }
 
         // =========================================================================
-        // NAVIGATION & TOAST NOTIFICATIONS
+        // NAVIGATION & ACCESS CONTROL
         // =========================================================================
+        function isAdminLoggedIn() {
+            return sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === 'true';
+        }
+
         function switchTab(tabName) {
+            // Protect Admin-only tabs ('dashboard' and 'admin')
+            if ((tabName === 'dashboard' || tabName === 'admin') && !isAdminLoggedIn()) {
+                openAdminLoginModal();
+                return;
+            }
+
             // Hide all sections
             ['catalog', 'dashboard', 'admin'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
@@ -1104,9 +1233,7 @@
                     cam.color.toLowerCase().includes(searchQuery);
 
                 const matchesStatus =
-                    statusFilter === 'all' ||
-                    (statusFilter === 'available' && cam.status === 'available') ||
-                    (statusFilter === 'rented' && cam.status === 'rented');
+                    statusFilter === 'all' || cam.status === statusFilter;
 
                 return matchesSearch && matchesStatus;
             });
@@ -1124,68 +1251,75 @@
                     <div class="camera-card rounded-3xl overflow-hidden flex flex-col justify-between">
                         <div>
                             <!-- Image Header -->
-                            <div class="relative h-56 bg-[#111111] overflow-hidden group">
+                            <div class="relative h-56 bg-[#141414] overflow-hidden group">
                                 <img src="${cam.image}"
                                      onerror="this.src='https://placehold.co/600x400/181818/FACC15?text=${encodeURIComponent(cam.brand + ' ' + cam.model)}'"
                                      alt="${cam.brand} ${cam.model}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${!isAvailable ? 'opacity-70 grayscale-[30%]' : ''}">
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#181818] via-transparent to-black/30"></div>
 
-                                <!-- Status Badge -->
+                                <!-- Status Pill -->
                                 <div class="absolute top-3.5 left-3.5">
                                     ${isAvailable
-                                        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/90 text-black text-xs font-bold shadow-lg backdrop-blur-sm">
-                                            <span class="w-2 h-2 rounded-full bg-black animate-pulse"></span> ว่างพร้อมเช่า
+                                        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ว่างพร้อมเช่า
                                            </span>`
-                                        : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-red/95 text-white text-xs font-bold shadow-lg backdrop-blur-sm">
-                                            <i class="fa-solid fa-user-lock"></i> ค้างอยู่ที่: ${escapeHtml(cam.borrower || 'ผู้เช่า')}
+                                        : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-red/25 backdrop-blur-md border border-brand-red/50 text-red-200 text-xs font-semibold">
+                                            <span class="w-2 h-2 rounded-full bg-brand-red animate-pulse"></span> ถูกยืมอยู่
                                            </span>`
                                     }
                                 </div>
 
-                                <!-- Brand Pill -->
-                                <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur border border-white/10 text-[11px] font-display font-bold text-brand-yellow uppercase tracking-wider">
-                                    ${escapeHtml(cam.brand)}
+                                <!-- Color Pill -->
+                                <div class="absolute top-3.5 right-3.5">
+                                    <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-gray-200 text-[11px] font-medium">
+                                        สี: ${escapeHtml(cam.color)}
+                                    </span>
+                                </div>
+
+                                <!-- Serial Number Bottom Left -->
+                                <div class="absolute bottom-3 left-4">
+                                    <span class="text-[11px] font-mono text-gray-300 bg-black/60 px-2 py-0.5 rounded border border-white/10">
+                                        ${escapeHtml(cam.serial)}
+                                    </span>
                                 </div>
                             </div>
 
-                            <!-- Card Body -->
+                            <!-- Card Content -->
                             <div class="p-5">
-                                <h4 class="text-lg font-bold text-white line-clamp-1" title="${escapeHtml(cam.model)}">
-                                    ${escapeHtml(cam.model)}
-                                </h4>
-
-                                <!-- Meta Pills: Color & Serial # -->
-                                <div class="flex flex-wrap items-center gap-2 mt-2 mb-3">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121212] border border-brand-border text-xs text-gray-300">
-                                        <i class="fa-solid fa-palette text-brand-yellow text-[10px]"></i> สี: ${escapeHtml(cam.color)}
-                                    </span>
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121212] border border-brand-border text-xs font-mono text-gray-300">
-                                        <i class="fa-solid fa-barcode text-brand-yellow text-[10px]"></i> ${escapeHtml(cam.serial)}
-                                    </span>
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-xs font-bold tracking-wider uppercase text-brand-yellow">${escapeHtml(cam.brand)}</span>
                                 </div>
-
-                                <p class="text-xs text-gray-400 line-clamp-2 leading-relaxed min-h-[2.5rem]">
-                                    ${escapeHtml(cam.details || 'กล้องสภาพสมบูรณ์ พร้อมอุปกรณ์มาตรฐานครบชุด')}
+                                <h4 class="text-lg font-bold text-white leading-snug mb-2">${escapeHtml(cam.model)}</h4>
+                                <p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-4">
+                                    ${escapeHtml(cam.details || 'อุปกรณ์พร้อมใช้งาน ตรวจเช็กสภาพเรียบร้อย')}
                                 </p>
+
+                                ${!isAvailable && cam.borrower ? `
+                                    <div class="mb-4 p-2.5 rounded-xl bg-brand-red/10 border border-brand-red/30 flex items-center gap-2 text-xs text-red-200">
+                                        <i class="fa-solid fa-user-clock text-brand-red"></i>
+                                        <span>ค้างอยู่ที่: <strong class="text-white">${escapeHtml(cam.borrower)}</strong></span>
+                                    </div>
+                                ` : ''}
                             </div>
                         </div>
 
                         <!-- Card Footer: Price & Action -->
                         <div class="px-5 pb-5 pt-3 border-t border-brand-border/60 flex items-center justify-between gap-3">
                             <div>
-                                <span class="text-[11px] text-gray-400 block">ค่าเช่าเริ่มต้น</span>
-                                <span class="text-xl font-black text-brand-yellow">฿${Number(cam.price).toLocaleString()}</span>
-                                <span class="text-xs text-gray-400">/ วัน</span>
+                                <p class="text-[11px] text-gray-400">ค่าเช่าเริ่มต้น</p>
+                                <p class="text-xl font-black text-brand-yellow">฿${Number(cam.price).toLocaleString()}<span class="text-xs font-normal text-gray-400">/วัน</span></p>
                             </div>
 
                             ${isAvailable
                                 ? `<button onclick="openRentModal('${cam.id}')"
-                                           class="btn-poster-red text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full flex items-center gap-2">
-                                        <i class="fa-solid fa-calendar-check"></i> เช่ากล้องนี้
+                                           class="btn-poster-red px-5 py-2.5 rounded-full text-white font-bold text-xs sm:text-sm tracking-wide flex items-center gap-2">
+                                        <span>เช่ากล้องนี้</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
                                    </button>`
                                 : `<button disabled
-                                           class="px-4 py-2.5 rounded-full bg-brand-card border border-brand-border text-gray-500 text-xs font-semibold cursor-not-allowed">
-                                        ไม่ว่าง (ถูกยืม)
+                                           class="px-4 py-2.5 rounded-full bg-brand-card border border-brand-border text-gray-500 font-semibold text-xs cursor-not-allowed">
+                                        ไม่ว่างชั่วคราว
                                    </button>`
                             }
                         </div>
@@ -1195,7 +1329,7 @@
         }
 
         // =========================================================================
-        // RENTAL MODAL & BOOKING WORKFLOW
+        // RENTAL MODAL & BOOKING WORKFLOW (WITH SLIP UPLOAD)
         // =========================================================================
         function openRentModal(cameraId) {
             const cam = cameras.find(c => c.id === cameraId);
@@ -1218,6 +1352,7 @@
             document.getElementById('rentEndDate').value = formatDateISO(tomorrow);
             document.getElementById('borrowerName').value = '';
             document.getElementById('borrowerPhone').value = '';
+            removeSelectedSlip();
 
             calculateRentalTotal();
 
@@ -1230,6 +1365,36 @@
             const modal = document.getElementById('rentModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        function handleSlipUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result;
+                document.getElementById('rentSlipBase64').value = base64Data;
+                document.getElementById('rentSlipPreviewImg').src = base64Data;
+                document.getElementById('rentSlipFileName').textContent = file.name;
+
+                document.getElementById('slipUploadPrompt').classList.add('hidden');
+                const previewBox = document.getElementById('slipPreviewContainer');
+                previewBox.classList.remove('hidden');
+                previewBox.classList.add('flex');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeSelectedSlip() {
+            document.getElementById('rentSlipBase64').value = '';
+            document.getElementById('rentSlipFileInput').value = '';
+            document.getElementById('rentSlipPreviewImg').src = '';
+
+            const previewBox = document.getElementById('slipPreviewContainer');
+            previewBox.classList.add('hidden');
+            previewBox.classList.remove('flex');
+            document.getElementById('slipUploadPrompt').classList.remove('hidden');
         }
 
         function calculateRentalTotal() {
@@ -1264,6 +1429,7 @@
             const borrowerPhone = document.getElementById('borrowerPhone').value.trim();
             const startDate = document.getElementById('rentStartDate').value;
             const endDate = document.getElementById('rentEndDate').value;
+            const slipImage = document.getElementById('rentSlipBase64').value || '';
 
             const start = new Date(startDate);
             const end = new Date(endDate);
@@ -1289,6 +1455,7 @@
                 endDate,
                 days,
                 totalPrice,
+                slipImage,
                 status: 'active',
                 returnedDate: ''
             };
@@ -1344,6 +1511,12 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="px-2 py-0.5 rounded bg-brand-red/20 text-brand-red text-[11px] font-bold">ค้างส่งคืน</span>
                                     <span class="text-xs font-mono text-gray-400">${escapeHtml(r.serial)}</span>
+                                    ${r.slipImage
+                                        ? `<button onclick="openSlipViewer('${r.id}')" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[11px] font-semibold transition-colors">
+                                            <i class="fa-solid fa-receipt mr-1"></i> ดูสลิปโอนเงิน
+                                           </button>`
+                                        : `<span class="px-2 py-0.5 rounded bg-gray-800 text-gray-400 text-[11px]">ยังไม่แนบสลิป</span>`
+                                    }
                                 </div>
                                 <h4 class="font-bold text-white text-base mt-1">${escapeHtml(r.cameraName)}</h4>
                                 <p class="text-xs text-gray-300 mt-1">
@@ -1397,8 +1570,16 @@
                             <div>${r.startDate} ถึง ${r.endDate}</div>
                             <div class="text-gray-500">รวม ${r.days} วัน ${isReturned && r.returnedDate ? `(คืนจริง: ${r.returnedDate})` : ''}</div>
                         </td>
-                        <td class="py-3.5 px-4 font-bold text-brand-yellow">
-                            ฿${Number(r.totalPrice).toLocaleString()}
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-brand-yellow">฿${Number(r.totalPrice).toLocaleString()}</div>
+                            <div class="mt-1">
+                                ${r.slipImage
+                                    ? `<button onclick="openSlipViewer('${r.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[11px] font-semibold transition-colors">
+                                        <i class="fa-solid fa-image"></i> ดูสลิป
+                                       </button>`
+                                    : `<span class="text-[11px] text-gray-500">ไม่แนบสลิป</span>`
+                                }
+                            </div>
                         </td>
                         <td class="py-3.5 px-4">
                             ${isReturned
@@ -1423,23 +1604,41 @@
             }).join('');
         }
 
+        function openSlipViewer(rentalId) {
+            const rental = rentals.find(r => r.id === rentalId);
+            if (!rental || !rental.slipImage) return;
+
+            document.getElementById('slipViewerInfo').textContent = `${rental.borrowerName} • ยอด ฿${Number(rental.totalPrice).toLocaleString()} (${rental.cameraName})`;
+            document.getElementById('slipViewerImage').src = rental.slipImage;
+
+            const modal = document.getElementById('slipViewerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSlipViewer() {
+            const modal = document.getElementById('slipViewerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         function openReturnModal(rentalId) {
             const rental = rentals.find(r => r.id === rentalId);
             if (!rental) return;
 
             document.getElementById('returnRentalId').value = rental.id;
-            document.getElementById('returnModalDesc').innerHTML = `
-                ยืนยันการรับคืน <strong>${escapeHtml(rental.cameraName)}</strong> (${escapeHtml(rental.serial)})<br>
-                จากผู้ยืม: <span class="text-brand-yellow font-semibold">${escapeHtml(rental.borrowerName)}</span>
-            `;
+            document.getElementById('returnCamName').textContent = rental.cameraName;
+            document.getElementById('returnCamSerial').textContent = rental.serial;
+            document.getElementById('returnBorrowerName').textContent = rental.borrowerName;
+            document.getElementById('returnTotalPrice').textContent = `฿${Number(rental.totalPrice).toLocaleString()}`;
 
-            const modal = document.getElementById('returnConfirmModal');
+            const modal = document.getElementById('returnModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
         function closeReturnModal() {
-            const modal = document.getElementById('returnConfirmModal');
+            const modal = document.getElementById('returnModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
@@ -1469,33 +1668,73 @@
         // =========================================================================
         // TAB 3: ADMIN AUTH & CAMERA INVENTORY MANAGEMENT
         // =========================================================================
+        function openAdminLoginModal() {
+            document.getElementById('adminUsernameInput').value = '';
+            document.getElementById('adminPasswordInput').value = '';
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('adminUsernameInput').focus(), 100);
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         function checkAdminAuthState() {
-            const isLogged = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === 'true';
+            const isLogged = isAdminLoggedIn();
+
+            const guestLoginBtn = document.getElementById('guestAdminLoginBtn');
+            const adminNavControls = document.getElementById('adminNavControls');
+            const navDashboard = document.getElementById('nav-dashboard');
+            const navAdmin = document.getElementById('nav-admin');
+            const mobileAdminTabs = document.getElementById('mobileAdminTabs');
+            const heroAdminReturnBtn = document.getElementById('heroAdminReturnBtn');
+
             if (isLogged) {
-                document.getElementById('adminLoginGate').classList.add('hidden');
-                document.getElementById('adminWorkspace').classList.remove('hidden');
+                guestLoginBtn.classList.add('hidden');
+                adminNavControls.classList.remove('hidden');
+                adminNavControls.classList.add('flex');
+                navDashboard.classList.remove('hidden');
+                navAdmin.classList.remove('hidden');
+                mobileAdminTabs.classList.remove('hidden');
+                mobileAdminTabs.classList.add('flex');
+                heroAdminReturnBtn.classList.remove('hidden');
             } else {
-                document.getElementById('adminLoginGate').classList.remove('hidden');
-                document.getElementById('adminWorkspace').classList.add('hidden');
+                guestLoginBtn.classList.remove('hidden');
+                adminNavControls.classList.add('hidden');
+                adminNavControls.classList.remove('flex');
+                navDashboard.classList.add('hidden');
+                navAdmin.classList.add('hidden');
+                mobileAdminTabs.classList.add('hidden');
+                mobileAdminTabs.classList.remove('flex');
+                heroAdminReturnBtn.classList.add('hidden');
             }
         }
 
         function handleAdminLogin(e) {
             e.preventDefault();
-            const pwd = document.getElementById('adminPasswordInput').value;
-            if (pwd === 'admin1234' || pwd === '1234') {
+            const username = document.getElementById('adminUsernameInput').value.trim();
+            const pwd = document.getElementById('adminPasswordInput').value.trim();
+
+            if (username === ADMIN_CREDENTIALS.USERNAME && pwd === ADMIN_CREDENTIALS.PASSWORD) {
                 sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
+                closeAdminLoginModal();
                 checkAdminAuthState();
-                showToast('เข้าสู่ระบบผู้ดูแล (Admin) สำเร็จ', 'success');
+                switchTab('dashboard');
+                showToast(`ยินดีต้อนรับ Admin (${username}) เข้าสู่ระบบเรียบร้อย`, 'success');
             } else {
-                showToast('รหัสผ่านไม่ถูกต้อง (กรุณาใช้ admin1234)', 'error');
+                showToast('Username หรือ Password ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง', 'error');
             }
         }
 
         function logoutAdmin() {
             sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
             checkAdminAuthState();
-            showToast('ออกจากโหมดผู้ดูแลแล้ว', 'info');
+            switchTab('catalog');
+            showToast('ออกจากระบบ Admin เรียบร้อยแล้ว', 'info');
         }
 
         function handleImageFileUpload(event) {
@@ -1673,9 +1912,13 @@
         }
 
         // =========================================================================
-        // GOOGLE SHEETS SYNC (READ & WRITE)
+        // GOOGLE SHEETS SYNC (READ & WRITE) - ADMIN ONLY
         // =========================================================================
         function openSheetModal() {
+            if (!isAdminLoggedIn()) {
+                openAdminLoginModal();
+                return;
+            }
             const modal = document.getElementById('sheetModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
