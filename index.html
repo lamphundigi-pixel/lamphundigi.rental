@@ -31,9 +31,9 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['Prompt', 'Kanit', 'sans-serif'],
-                        display: ['Montserrat', 'Prompt', 'sans-serif'],
-                        script: ['Great Vibes', 'cursive'],
+                        sans: ['KcHelloDemo', 'Prompt', 'Kanit', 'sans-serif'],
+                        display: ['KcHelloDemo', 'Montserrat', 'Prompt', 'sans-serif'],
+                        script: ['KcHelloDemo', 'Great Vibes', 'cursive'],
                     }
                 }
             }
@@ -41,10 +41,23 @@
     </script>
 
     <style>
+        /* Load Custom Font KcHelloDemo.ttf */
+        @font-face {
+            font-family: 'KcHelloDemo';
+            src: url('KcHelloDemo.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            font-family: 'KcHelloDemo', 'Prompt', 'Kanit', sans-serif;
+        }
+
         body {
             background-color: #121212;
             color: #FFFFFF;
-            font-family: 'Prompt', 'Kanit', sans-serif;
+            font-family: 'KcHelloDemo', 'Prompt', 'Kanit', sans-serif;
             overflow-x: hidden;
         }
 
@@ -67,7 +80,7 @@
         /* Diagonal Background Typography matching the World Photography Day poster */
         .diagonal-bg-text {
             position: absolute;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'KcHelloDemo', 'Montserrat', sans-serif;
             font-weight: 900;
             line-height: 0.88;
             letter-spacing: -0.02em;
@@ -244,7 +257,7 @@
                                 .RENTAL
                             </h2>
                             <p class="text-gray-300 text-sm sm:text-base max-w-lg mx-auto lg:mx-0 mb-8 leading-relaxed">
-                                บริการให้เช่ากล้องดิจิทัล Mirrorless, DSLR และเลนส์ระดับมืออาชีพ โดย <strong class="text-brand-yellow">Lamphundigi.rental</strong> ตรวจเช็กสภาพพร้อมใช้งาน 100% จองง่าย อนุมัติไว
+                                บริการให้เช่ากล้องดิจิทัล Compact โดย <strong class="text-brand-yellow">Lamphundigi.rental</strong> ตรวจเช็กสภาพพร้อมใช้งาน 100% จองง่าย อนุมัติไว
                             </p>
                             <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
                                 <button onclick="document.getElementById('catalogSection').scrollIntoView({behavior: 'smooth'})"
