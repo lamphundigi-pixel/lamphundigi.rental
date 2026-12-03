@@ -47,8 +47,16 @@
     </script>
 
     <style>
-        html, body, *, *::before, *::after, button, input, select, textarea {
+        html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, a, label, div, table, th, td {
             font-family: 'Mali', sans-serif !important;
+        }
+
+        /* Preserve Font Awesome Icon Fonts so icons render properly instead of squares */
+        .fa, .fas, .far, .fal, .fab, .fa-solid, .fa-regular, .fa-light, .fa-brands {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+        }
+        .fab, .fa-brands {
+            font-family: "Font Awesome 6 Brands" !important;
         }
 
         body {
@@ -1362,6 +1370,7 @@
         // CONFIGURATION & STATE MANAGEMENT
         // =========================================================================
         const GOOGLE_SHEET_ID = '1SqxZq0QO_QFkhrmFYrN6lXXsqcI2bSL_pqy3wwyPsNo';
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxJyVR1zU9W2OMdRK7yRSxVBxZHZJep80U3843ABKEUElTJfC0iOR4FPEGFvFn28hXlw/exec';
         const ADMIN_CREDENTIALS = {
             USERNAME: 'lamphundigi',
             PASSWORD: 'rental29112569'
@@ -1556,7 +1565,8 @@
                 lucide.createIcons();
             }
 
-            const savedScriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+            const savedScriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
+            localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, savedScriptUrl);
             document.getElementById('appsScriptUrlInput').value = savedScriptUrl;
 
             fetchFromGoogleSheet(true);
@@ -2730,14 +2740,11 @@
         }
 
         function saveAppsScriptUrl() {
-            const url = document.getElementById('appsScriptUrlInput').value.trim();
+            const url = document.getElementById('appsScriptUrlInput').value.trim() || DEFAULT_APPS_SCRIPT_URL;
             localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
-            if (url) {
-                showToast('บันทึก Google Apps Script URL เรียบร้อย กำลังซิงค์ข้อมูล...', 'success');
-                pushToGoogleSheet();
-            } else {
-                showToast('ล้างการเชื่อมต่อ Apps Script URL แล้ว', 'info');
-            }
+            document.getElementById('appsScriptUrlInput').value = url;
+            showToast('บันทึก Google Apps Script URL เรียบร้อย กำลังซิงค์ข้อมูล...', 'success');
+            pushToGoogleSheet();
         }
 
         function copyAppsScriptCode() {
@@ -2798,7 +2805,7 @@
         }
 
         async function pushToGoogleSheet() {
-            const scriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
+            const scriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
             if (!scriptUrl) return;
 
             try {
