@@ -447,8 +447,8 @@
                     </div>
 
                     <!-- SELECTED DATE DETAIL PANEL: CAMERA PHOTOS + SEPARATED JOB LISTS -->
-                    <div class="bg-white border-2 border-pastel-tealSoft/60 rounded-3xl p-5 sm:p-7 shadow-sm">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-pastel-border">
+                    <div id="selectedMasterDatePanel" class="bg-white border-2 border-pastel-tealSoft/60 rounded-3xl p-5 sm:p-7 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-pastel-border">
                             <div class="flex items-center gap-3">
                                 <div class="w-11 h-11 rounded-2xl bg-pastel-mustard/30 text-pastel-ink flex items-center justify-center text-xl">
                                     <i class="fa-regular fa-calendar"></i>
@@ -458,9 +458,14 @@
                                     <h3 id="selectedMasterDateTitle" class="text-lg sm:text-xl font-bold text-pastel-teal">รายละเอียดประจำวันที่ -</h3>
                                 </div>
                             </div>
-                            <span id="selectedDateSummaryBadge" class="self-start sm:self-center px-3.5 py-1.5 rounded-full bg-pastel-tealLight text-pastel-teal text-xs font-bold">
-                                ว่าง 0 ตัว
-                            </span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="selectedDateSummaryBadge" class="px-3.5 py-1.5 rounded-full bg-pastel-tealLight text-pastel-teal text-xs font-bold">
+                                    ว่าง 0 ตัว
+                                </span>
+                                <button type="button" onclick="openJobListEditorModal()" class="px-3.5 py-1.5 rounded-full btn-pastel-mustard text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> เพิ่ม Job List ในวันนี้
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Part A: Visual Camera Cards for Selected Date -->
@@ -474,13 +479,13 @@
                             </div>
                         </div>
 
-                        <!-- Part B: Separated Job List (Camera Jobs vs Photographer Jobs) -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-5 border-t border-pastel-border">
-                            <!-- Left: Camera Rental & Return Jobs -->
+                        <!-- Part B: Separated Job List (Camera Jobs, Photographer Jobs & Custom Tasks) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-5 border-t border-pastel-border">
+                            <!-- Col 1: Camera Rental & Return Jobs -->
                             <div class="bg-pastel-tealLight/40 border border-pastel-teal/25 rounded-2xl p-4 sm:p-5">
                                 <div class="flex items-center justify-between mb-3">
-                                    <h4 class="text-sm sm:text-base font-bold text-pastel-teal flex items-center gap-2">
-                                        <i class="fa-solid fa-camera-retro"></i> Job List งานเช่า-คืนกล้อง
+                                    <h4 class="text-sm font-bold text-pastel-teal flex items-center gap-1.5">
+                                        <i class="fa-solid fa-camera-retro"></i> งานเช่า-คืนกล้อง
                                     </h4>
                                     <span id="dailyCameraJobCount" class="px-2.5 py-0.5 rounded-full bg-white text-pastel-teal text-xs font-bold shadow-sm">0 งาน</span>
                                 </div>
@@ -489,16 +494,31 @@
                                 </div>
                             </div>
 
-                            <!-- Right: Photographer Jobs -->
+                            <!-- Col 2: Photographer Jobs -->
                             <div class="bg-pastel-cream border border-pastel-peach/30 rounded-2xl p-4 sm:p-5">
                                 <div class="flex items-center justify-between mb-3">
-                                    <h4 class="text-sm sm:text-base font-bold text-pastel-peach flex items-center gap-2">
-                                        <i class="fa-solid fa-aperture"></i> Job List งานถ่ายภาพ (ช่างภาพ)
+                                    <h4 class="text-sm font-bold text-pastel-peach flex items-center gap-1.5">
+                                        <i class="fa-solid fa-aperture"></i> งานถ่ายภาพ (ช่างภาพ)
                                     </h4>
                                     <span id="dailyPhotoJobCount" class="px-2.5 py-0.5 rounded-full bg-white text-pastel-peach text-xs font-bold shadow-sm">0 งาน</span>
                                 </div>
                                 <div id="dailyPhotoJobsList" class="space-y-2.5">
                                     <!-- Photographer jobs for selected date -->
+                                </div>
+                            </div>
+
+                            <!-- Col 3: Custom Daily To-Do / Job List -->
+                            <div class="bg-pastel-mustard/15 border border-pastel-mustard/50 rounded-2xl p-4 sm:p-5">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="text-sm font-bold text-pastel-ink flex items-center gap-1.5">
+                                        <i class="fa-solid fa-clipboard-check text-pastel-mustardDark"></i> งานทั่วไป / เตรียมของ
+                                    </h4>
+                                    <button type="button" onclick="openJobListEditorModal()" class="px-2.5 py-0.5 rounded-full bg-white hover:bg-pastel-mustard text-pastel-ink text-xs font-bold shadow-sm">
+                                        + เพิ่ม
+                                    </button>
+                                </div>
+                                <div id="dailyCustomJobsList" class="space-y-2.5">
+                                    <!-- Custom tasks for selected date -->
                                 </div>
                             </div>
                         </div>
@@ -867,35 +887,127 @@
     </main>
 
     <!-- =========================================================================
-         MODAL: EDIT PHOTOGRAPHER PACKAGES & RATES (ช่างภาพ/Admin แก้ไขชื่องานและค่าจ้าง)
+         MODAL: DAILY DETAIL POPUP (แสดงกล้องที่ว่างและ Job List ทันทีที่คลิกวันที่บนปฏิทิน)
          ========================================================================= -->
-    <div id="photoPackagesEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white border border-pastel-border rounded-3xl max-w-2xl w-full p-6 sm:p-7 relative shadow-2xl my-auto">
-            <button onclick="closePhotoPackagesEditor()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-pastel-bg hover:bg-pastel-peachLight text-pastel-muted hover:text-pastel-ink flex items-center justify-center">
+    <div id="dailyDetailPopupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white border border-pastel-border rounded-3xl max-w-4xl w-full p-6 sm:p-7 relative shadow-2xl my-auto max-h-[90vh] overflow-y-auto">
+            <button onclick="closeDailyDetailPopup()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-pastel-bg hover:bg-pastel-peachLight text-pastel-muted hover:text-pastel-ink flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-pastel-border pr-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-pastel-tealLight text-pastel-teal flex items-center justify-center text-xl">
+                        <i class="fa-regular fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold text-pastel-peach uppercase tracking-wider">DAILY AVAILABILITY &amp; JOB LIST</span>
+                        <h3 id="popupDateTitle" class="text-lg sm:text-xl font-bold text-pastel-teal">วันที่ -</h3>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="popupAvailBadge" class="px-3.5 py-1.5 rounded-full bg-pastel-tealLight text-pastel-teal text-xs font-bold">ว่าง 0 ตัว</span>
+                    <button type="button" onclick="openJobListEditorModal()" class="px-3.5 py-1.5 rounded-full btn-pastel-mustard text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> เพิ่ม Job List
+                    </button>
+                </div>
+            </div>
+
+            <!-- Popup Part 1: Camera Visuals -->
+            <div class="mb-6">
+                <h4 class="text-xs sm:text-sm font-bold text-pastel-ink mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-camera text-pastel-teal"></i> รายการกล้องในวันนี้ (คลิกที่กล้องว่างเพื่อจองคิวได้ทันที)
+                </h4>
+                <div id="popupCamerasGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Popup Part 2: Job List for this day (Editable) -->
+            <div class="pt-4 border-t border-pastel-border">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-xs sm:text-sm font-bold text-pastel-ink flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-pastel-peach"></i> Job List สิ่งที่ต้องทำประจำวัน (เพิ่ม / แก้ไขได้)
+                    </h4>
+                    <button type="button" onclick="openJobListEditorModal()" class="px-3 py-1 rounded-xl bg-pastel-tealLight hover:bg-pastel-teal text-pastel-teal hover:text-white text-xs font-bold transition-colors">
+                        + เพิ่มงานใหม่ในวันนี้
+                    </button>
+                </div>
+                <div id="popupAllJobsList" class="space-y-2.5">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL: ADD / EDIT DAILY JOB LIST ITEM (เพิ่มและแก้ไขงานในปฏิทิน Job List)
+         ========================================================================= -->
+    <div id="jobListEditorModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white border border-pastel-border rounded-3xl max-w-lg w-full p-6 sm:p-7 relative shadow-2xl my-auto">
+            <button onclick="closeJobListEditorModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-pastel-bg hover:bg-pastel-peachLight text-pastel-muted hover:text-pastel-ink flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
             <div class="flex items-center gap-3 mb-5 pb-3 border-b border-pastel-border">
-                <div class="w-11 h-11 rounded-2xl bg-pastel-peachLight text-pastel-peach flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-camera"></i>
+                <div class="w-11 h-11 rounded-2xl bg-pastel-mustard/30 text-pastel-ink flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-pen-to-square"></i>
                 </div>
                 <div>
-                    <h3 class="text-xl font-bold text-pastel-teal">ตั้งชื่องานและกำหนดค่าจ้างช่างภาพ</h3>
-                    <p class="text-xs text-pastel-muted">แก้ไขชื่อแพ็กเกจ ป้ายกำกับ รายละเอียด และราคาค่าจ้างที่แสดงบนหน้าเว็บได้ทันที</p>
+                    <h3 id="jobEditorModalTitle" class="text-lg font-bold text-pastel-teal">เพิ่มรายการใน Job List</h3>
+                    <p id="jobEditorDateSubtitle" class="text-xs text-pastel-muted">วันที่ -</p>
                 </div>
             </div>
 
-            <form onsubmit="savePhotoPackagesConfig(event)" class="space-y-4">
-                <div id="photoPackageEditorList" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
-                    <!-- 3 Editable package blocks injected by JS -->
+            <form onsubmit="handleSaveJobListItem(event)" class="space-y-4">
+                <input type="hidden" id="editJobId">
+                <input type="hidden" id="editJobSourceType" value="custom">
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-ink mb-1">ประเภทงาน (Category) <span class="text-pastel-peach">*</span></label>
+                    <select id="jobCategorySelect" onchange="toggleJobEditorFields()" class="w-full px-3.5 py-2.5 bg-pastel-bg border border-pastel-border rounded-xl text-sm text-pastel-ink focus:outline-none focus:border-pastel-teal">
+                        <option value="custom">งานทั่วไป / เตรียมกล้อง / ชาร์จแบต / นัดหมาย</option>
+                        <option value="rental">คิวเช่า-คืนกล้อง (แก้ไขเวลา/สถานที่รับ-คืน)</option>
+                        <option value="photo">คิวงานถ่ายภาพ (ช่างภาพ)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-ink mb-1">วันที่ทำรายการ <span class="text-pastel-peach">*</span></label>
+                    <input type="date" id="jobDateInput" required class="w-full px-3.5 py-2.5 bg-pastel-bg border border-pastel-border rounded-xl text-sm text-pastel-ink focus:outline-none focus:border-pastel-teal">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-ink mb-1">หัวข้องาน / ชื่อรายการ <span class="text-pastel-peach">*</span></label>
+                    <input type="text" id="jobTitleInput" required placeholder="เช่น ชาร์จแบต Canon IXY / ส่งกล้องให้ลูกค้า..."
+                           class="w-full px-3.5 py-2.5 bg-pastel-bg border border-pastel-border rounded-xl text-sm text-pastel-ink focus:outline-none focus:border-pastel-teal">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-ink mb-1">เวลา</label>
+                        <input type="text" id="jobTimeInput" placeholder="เช่น 10:00 น."
+                               class="w-full px-3.5 py-2.5 bg-pastel-bg border border-pastel-border rounded-xl text-sm text-pastel-ink focus:outline-none focus:border-pastel-teal">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-ink mb-1">สถานที่ / ผู้ติดต่อ</label>
+                        <input type="text" id="jobLocationInput" placeholder="เช่น หน้าร้าน / แจ่มฟ้า"
+                               class="w-full px-3.5 py-2.5 bg-pastel-bg border border-pastel-border rounded-xl text-sm text-pastel-ink focus:outline-none focus:border-pastel-teal">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-ink mb-1">หมายเหตุเพิ่มเติม</label>
+                    <textarea id="jobNotesInput" rows="2" placeholder="รายละเอียดเพิ่มเติม..."
+                              class="w-full px-3.5 py-2.5 bg-pastel-bg border border-pastel-border rounded-xl text-sm text-pastel-ink focus:outline-none focus:border-pastel-teal"></textarea>
                 </div>
 
                 <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closePhotoPackagesEditor()" class="flex-1 py-3 rounded-xl bg-pastel-bg hover:bg-pastel-border text-pastel-ink font-bold text-sm">
+                    <button type="button" onclick="closeJobListEditorModal()" class="flex-1 py-3 rounded-xl bg-pastel-bg hover:bg-pastel-border text-pastel-ink font-bold text-sm">
                         ยกเลิก
                     </button>
                     <button type="submit" class="flex-1 py-3 rounded-xl btn-pastel-teal font-bold text-sm">
-                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึกชื่องานและค่าจ้าง
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึก Job List
                     </button>
                 </div>
             </form>
@@ -1396,6 +1508,7 @@
             CAMERAS: 'lpd_cameras_pastel_v3',
             RENTALS: 'lpd_rentals_pastel_v3',
             PHOTOGRAPHERS: 'lpd_photographers_pastel_v3',
+            CUSTOM_JOBS: 'lpd_custom_jobs_v1',
             PHOTO_PACKAGES: 'lpd_photo_packages_v1',
             ADMIN_AUTH: 'lpd_admin_logged_in',
             SCRIPT_URL: 'lpd_apps_script_url'
@@ -1540,6 +1653,7 @@
         let cameras = [];
         let rentals = [];
         let photographerBookings = [];
+        let customJobs = [];
         let photoPackages = [];
 
         // Calendar State
@@ -1581,6 +1695,7 @@
                 let storedCams = localStorage.getItem(STORAGE_KEYS.CAMERAS);
                 let storedRentals = localStorage.getItem(STORAGE_KEYS.RENTALS);
                 const storedPhotos = localStorage.getItem(STORAGE_KEYS.PHOTOGRAPHERS);
+                const storedCustomJobs = localStorage.getItem(STORAGE_KEYS.CUSTOM_JOBS);
                 const storedPackages = localStorage.getItem(STORAGE_KEYS.PHOTO_PACKAGES);
 
                 // Migrate from legacy storage keys if current storage is empty
@@ -1598,6 +1713,7 @@
                 cameras = storedCams ? JSON.parse(storedCams) : JSON.parse(JSON.stringify(defaultCameras));
                 rentals = storedRentals ? JSON.parse(storedRentals) : JSON.parse(JSON.stringify(defaultRentals));
                 photographerBookings = storedPhotos ? JSON.parse(storedPhotos) : [];
+                customJobs = storedCustomJobs ? JSON.parse(storedCustomJobs) : [];
                 photoPackages = storedPackages ? JSON.parse(storedPackages) : JSON.parse(JSON.stringify(defaultPhotoPackages));
 
                 if (!Array.isArray(cameras) || cameras.length === 0) {
@@ -1609,6 +1725,9 @@
                 if (!Array.isArray(photographerBookings)) {
                     photographerBookings = [];
                 }
+                if (!Array.isArray(customJobs)) {
+                    customJobs = [];
+                }
                 if (!Array.isArray(photoPackages) || photoPackages.length === 0) {
                     photoPackages = JSON.parse(JSON.stringify(defaultPhotoPackages));
                 }
@@ -1617,6 +1736,7 @@
                 cameras = JSON.parse(JSON.stringify(defaultCameras));
                 rentals = JSON.parse(JSON.stringify(defaultRentals));
                 photographerBookings = [];
+                customJobs = [];
                 photoPackages = JSON.parse(JSON.stringify(defaultPhotoPackages));
             }
         }
@@ -1626,6 +1746,7 @@
                 localStorage.setItem(STORAGE_KEYS.CAMERAS, JSON.stringify(cameras));
                 localStorage.setItem(STORAGE_KEYS.RENTALS, JSON.stringify(rentals));
                 localStorage.setItem(STORAGE_KEYS.PHOTOGRAPHERS, JSON.stringify(photographerBookings));
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_JOBS, JSON.stringify(customJobs));
                 localStorage.setItem(STORAGE_KEYS.PHOTO_PACKAGES, JSON.stringify(photoPackages));
             } catch (e) {
                 console.warn('LocalStorage quota warning:', e);
@@ -1822,9 +1943,30 @@
             renderMasterCalendars();
         }
 
-        function selectMasterCalendarDate(dateStr) {
+        function selectMasterCalendarDate(dateStr, openPopup = true) {
             selectedMasterDateStr = dateStr;
             renderMasterCalendars();
+            if (openPopup) {
+                openDailyDetailPopup(dateStr);
+            }
+        }
+
+        function openDailyDetailPopup(dateStr) {
+            selectedMasterDateStr = dateStr;
+            renderSelectedMasterDateDetails();
+            const modal = document.getElementById('dailyDetailPopupModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeDailyDetailPopup() {
+            const modal = document.getElementById('dailyDetailPopupModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
 
         function renderMasterCalendars() {
@@ -1881,8 +2023,8 @@
                         : 'bg-pastel-peachLight/60 hover:bg-pastel-peachLight border border-pastel-peach/30');
 
                 camCellsHtml += `
-                    <button type="button" onclick="selectMasterCalendarDate('${dateStr}')"
-                            class="min-h-[68px] sm:min-h-[78px] p-1.5 rounded-2xl text-left flex flex-col justify-between transition-all ${camCellStyle}">
+                    <button type="button" onclick="selectMasterCalendarDate('${dateStr}', true)"
+                            class="min-h-[68px] sm:min-h-[78px] p-1.5 rounded-2xl text-left flex flex-col justify-between transition-all cursor-pointer ${camCellStyle}">
                         <div class="flex items-center justify-between w-full">
                             <span class="text-xs font-black ${isSelected ? 'text-pastel-ink' : (availCount > 0 ? 'text-pastel-teal' : 'text-pastel-peach')}">${day}</span>
                             <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${availCount > 0 ? 'bg-white text-pastel-teal' : 'bg-pastel-peach text-white'}">
@@ -1898,11 +2040,12 @@
                     </button>
                 `;
 
-                // Determine daily jobs (Pickup, Return, Photographer)
+                // Determine daily jobs (Pickup, Return, Photographer, Custom Tasks)
                 const pickups = activeRentals.filter(r => r.pickupDate === dateStr);
                 const returns = activeRentals.filter(r => r.returnDate === dateStr);
                 const photos = photographerBookings.filter(p => p.shootDate === dateStr);
-                const hasJobs = pickups.length > 0 || returns.length > 0 || photos.length > 0;
+                const customs = customJobs.filter(j => j.date === dateStr);
+                const hasJobs = pickups.length > 0 || returns.length > 0 || photos.length > 0 || customs.length > 0;
 
                 const jobCellStyle = isSelected
                     ? 'bg-pastel-mustard/35 border-2 border-pastel-mustardDark shadow-sm'
@@ -1911,8 +2054,8 @@
                         : 'bg-pastel-bg hover:bg-pastel-cream/60 border border-pastel-border/60');
 
                 jobCellsHtml += `
-                    <button type="button" onclick="selectMasterCalendarDate('${dateStr}')"
-                            class="min-h-[68px] sm:min-h-[78px] p-1.5 rounded-2xl text-left flex flex-col justify-between transition-all ${jobCellStyle}">
+                    <button type="button" onclick="selectMasterCalendarDate('${dateStr}', true)"
+                            class="min-h-[68px] sm:min-h-[78px] p-1.5 rounded-2xl text-left flex flex-col justify-between transition-all cursor-pointer ${jobCellStyle}">
                         <div class="flex items-center justify-between w-full">
                             <span class="text-xs font-black ${isSelected ? 'text-pastel-ink' : 'text-pastel-muted'}">${day}</span>
                             ${hasJobs ? `<span class="w-2 h-2 rounded-full bg-pastel-peach"></span>` : ''}
@@ -1921,6 +2064,7 @@
                             ${pickups.length > 0 ? `<div class="text-[9px] px-1 rounded bg-pastel-teal text-white font-bold truncate">รับ ${pickups.length}</div>` : ''}
                             ${returns.length > 0 ? `<div class="text-[9px] px-1 rounded bg-pastel-peach text-white font-bold truncate">คืน ${returns.length}</div>` : ''}
                             ${photos.length > 0 ? `<div class="text-[9px] px-1 rounded bg-pastel-mustard text-pastel-ink font-bold truncate">ถ่าย ${photos.length}</div>` : ''}
+                            ${customs.length > 0 ? `<div class="text-[9px] px-1 rounded bg-white border border-pastel-border text-pastel-ink font-bold truncate">งาน ${customs.length}</div>` : ''}
                             ${!hasJobs ? `<div class="text-[9px] text-pastel-muted/60">-</div>` : ''}
                         </div>
                     </button>
@@ -1940,7 +2084,11 @@
                 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
                 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
             ];
-            document.getElementById('selectedMasterDateTitle').textContent = `รายละเอียดประจำวันที่ ${d} ${thaiMonths[m - 1]} ${y + 543}`;
+            const thaiDateTitle = `รายละเอียดประจำวันที่ ${d} ${thaiMonths[m - 1]} ${y + 543}`;
+            document.getElementById('selectedMasterDateTitle').textContent = thaiDateTitle;
+            if (document.getElementById('popupDateTitle')) {
+                document.getElementById('popupDateTitle').textContent = thaiDateTitle;
+            }
 
             const activeRentals = rentals.filter(r => r.status === 'active');
 
@@ -1958,7 +2106,7 @@
                 const isContainImg = (cam.image && cam.image.startsWith('data:image/svg')) || (cam.image && cam.image.includes('canonixy.jpg'));
 
                 return `
-                    <div onclick="${isAvail ? `openRentModalWithDate('${cam.id}', '${dateStr}')` : `openAvailabilityCalendar('${cam.id}')`}"
+                    <div onclick="${isAvail ? `closeDailyDetailPopup(); openRentModalWithDate('${cam.id}', '${dateStr}')` : `closeDailyDetailPopup(); openAvailabilityCalendar('${cam.id}')`}"
                          class="cursor-pointer rounded-2xl border p-3 transition-all flex flex-col justify-between ${isAvail ? 'bg-white border-pastel-teal/40 hover:border-pastel-teal hover:shadow-md' : 'bg-pastel-bg border-pastel-peach/40 opacity-85'}">
                         <div>
                             <div class="relative h-28 bg-pastel-cream rounded-xl overflow-hidden flex items-center justify-center mb-2.5">
@@ -1981,8 +2129,14 @@
                 `;
             }).join('');
 
+            const summaryText = `ว่าง ${availCount} จาก ${cameras.length} ตัว`;
             document.getElementById('selectedDateCamerasGrid').innerHTML = camCardsHtml || `<p class="text-xs text-pastel-muted col-span-full">ยังไม่มีข้อมูลกล้องในระบบ</p>`;
-            document.getElementById('selectedDateSummaryBadge').textContent = `ว่าง ${availCount} จาก ${cameras.length} ตัว`;
+            document.getElementById('selectedDateSummaryBadge').textContent = summaryText;
+
+            if (document.getElementById('popupCamerasGrid')) {
+                document.getElementById('popupCamerasGrid').innerHTML = camCardsHtml || `<p class="text-xs text-pastel-muted col-span-full">ยังไม่มีข้อมูลกล้องในระบบ</p>`;
+                document.getElementById('popupAvailBadge').textContent = summaryText;
+            }
 
             // 2. Render Camera Jobs (Pickups & Returns)
             const pickups = activeRentals.filter(r => r.pickupDate === dateStr);
@@ -1991,35 +2145,41 @@
             document.getElementById('dailyCameraJobCount').textContent = `${totalCamJobs} งาน`;
 
             const camJobsContainer = document.getElementById('dailyCameraJobsList');
+            const pickupHtml = pickups.map(r => `
+                <div class="bg-white rounded-xl p-3 border border-pastel-teal/30 shadow-xs flex items-start justify-between gap-2">
+                    <div class="text-xs space-y-0.5">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-teal text-white text-[10px] font-bold mb-1">
+                            <i class="fa-solid fa-box-open mr-1"></i> ส่งมอบกล้อง (รับ)
+                        </span>
+                        <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} <span class="font-normal text-pastel-muted">(${escapeHtml(r.color)})</span></p>
+                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-teal mr-1"></i> เวลา: <strong>${r.pickupTime || '-'}</strong> | สถานที่: <strong>${escapeHtml(r.pickupLocation || '-')}</strong></p>
+                        <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ลูกค้า: ${escapeHtml(r.borrowerName)} (${escapeHtml(r.borrowerPhone)})</p>
+                    </div>
+                    <button type="button" onclick="openEditRentalJob('${r.id}', 'pickup')" class="px-2 py-1 rounded-lg bg-pastel-tealLight hover:bg-pastel-teal text-pastel-teal hover:text-white text-[10px] font-bold shrink-0">
+                        <i class="fa-solid fa-pen"></i> แก้ไข
+                    </button>
+                </div>
+            `).join('');
+
+            const returnHtml = returns.map(r => `
+                <div class="bg-white rounded-xl p-3 border border-pastel-peach/40 shadow-xs flex items-start justify-between gap-2">
+                    <div class="text-xs space-y-0.5">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-peach text-white text-[10px] font-bold mb-1">
+                            <i class="fa-solid fa-camera-rotate mr-1"></i> รับคืนกล้อง (คืน)
+                        </span>
+                        <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} <span class="font-normal text-pastel-muted">(${escapeHtml(r.color)})</span></p>
+                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-peach mr-1"></i> เวลา: <strong>${r.returnTime || '-'}</strong> | สถานที่: <strong>${escapeHtml(r.returnLocation || '-')}</strong></p>
+                        <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ผู้ส่งคืน: ${escapeHtml(r.borrowerName)} (${escapeHtml(r.borrowerPhone)})</p>
+                    </div>
+                    <button type="button" onclick="openEditRentalJob('${r.id}', 'return')" class="px-2 py-1 rounded-lg bg-pastel-peachLight hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold shrink-0">
+                        <i class="fa-solid fa-pen"></i> แก้ไข
+                    </button>
+                </div>
+            `).join('');
+
             if (totalCamJobs === 0) {
                 camJobsContainer.innerHTML = `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวรับหรือคืนกล้องในวันนี้</div>`;
             } else {
-                const pickupHtml = pickups.map(r => `
-                    <div class="bg-white rounded-xl p-3 border border-pastel-teal/30 shadow-xs flex items-start justify-between gap-2">
-                        <div class="text-xs space-y-0.5">
-                            <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-teal text-white text-[10px] font-bold mb-1">
-                                <i class="fa-solid fa-box-open mr-1"></i> ส่งมอบกล้อง (รับ)
-                            </span>
-                            <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} <span class="font-normal text-pastel-muted">(${escapeHtml(r.color)})</span></p>
-                            <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-teal mr-1"></i> เวลา: <strong>${r.pickupTime || '-'}</strong> | สถานที่: <strong>${escapeHtml(r.pickupLocation || '-')}</strong></p>
-                            <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ลูกค้า: ${escapeHtml(r.borrowerName)} (${escapeHtml(r.borrowerPhone)})</p>
-                        </div>
-                    </div>
-                `).join('');
-
-                const returnHtml = returns.map(r => `
-                    <div class="bg-white rounded-xl p-3 border border-pastel-peach/40 shadow-xs flex items-start justify-between gap-2">
-                        <div class="text-xs space-y-0.5">
-                            <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-peach text-white text-[10px] font-bold mb-1">
-                                <i class="fa-solid fa-camera-rotate mr-1"></i> รับคืนกล้อง (คืน)
-                            </span>
-                            <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} <span class="font-normal text-pastel-muted">(${escapeHtml(r.color)})</span></p>
-                            <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-peach mr-1"></i> เวลา: <strong>${r.returnTime || '-'}</strong> | สถานที่: <strong>${escapeHtml(r.returnLocation || '-')}</strong></p>
-                            <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ผู้ส่งคืน: ${escapeHtml(r.borrowerName)} (${escapeHtml(r.borrowerPhone)})</p>
-                        </div>
-                    </div>
-                `).join('');
-
                 camJobsContainer.innerHTML = pickupHtml + returnHtml;
             }
 
@@ -2027,12 +2187,9 @@
             const dayPhotoJobs = photographerBookings.filter(p => p.shootDate === dateStr);
             document.getElementById('dailyPhotoJobCount').textContent = `${dayPhotoJobs.length} งาน`;
 
-            const photoJobsContainer = document.getElementById('dailyPhotoJobsList');
-            if (dayPhotoJobs.length === 0) {
-                photoJobsContainer.innerHTML = `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวถ่ายภาพในวันนี้</div>`;
-            } else {
-                photoJobsContainer.innerHTML = dayPhotoJobs.map(p => `
-                    <div class="bg-white rounded-xl p-3 border border-pastel-peach/35 shadow-xs text-xs space-y-0.5">
+            const photoJobsHtml = dayPhotoJobs.map(p => `
+                <div class="bg-white rounded-xl p-3 border border-pastel-peach/35 shadow-xs flex items-start justify-between gap-2 text-xs">
+                    <div class="space-y-0.5">
                         <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-mustard text-pastel-ink text-[10px] font-bold mb-1">
                             <i class="fa-solid fa-aperture mr-1"></i> คิวถ่ายภาพ: ${escapeHtml(p.packageName)}
                         </span>
@@ -2040,8 +2197,232 @@
                         <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-peach mr-1"></i> เวลา: <strong>${escapeHtml(p.shootTime)}</strong> | สถานที่: <strong>${escapeHtml(p.shootLocation)}</strong></p>
                         <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ลูกค้า: ${escapeHtml(p.customerName)} (${escapeHtml(p.customerPhone)})</p>
                     </div>
-                `).join('');
+                    <button type="button" onclick="openEditPhotoJob('${p.id}')" class="px-2 py-1 rounded-lg bg-pastel-cream hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold shrink-0">
+                        <i class="fa-solid fa-pen"></i> แก้ไข
+                    </button>
+                </div>
+            `).join('');
+
+            const photoJobsContainer = document.getElementById('dailyPhotoJobsList');
+            if (dayPhotoJobs.length === 0) {
+                photoJobsContainer.innerHTML = `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวถ่ายภาพในวันนี้</div>`;
+            } else {
+                photoJobsContainer.innerHTML = photoJobsHtml;
             }
+
+            // 4. Render Custom Daily Tasks (Editable & Deletable)
+            const dayCustomJobs = customJobs.filter(j => j.date === dateStr);
+            const customJobsHtml = dayCustomJobs.map(j => `
+                <div class="bg-white rounded-xl p-3 border border-pastel-mustard/60 shadow-xs flex items-start justify-between gap-2 text-xs">
+                    <div class="space-y-0.5">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-mustard text-pastel-ink text-[10px] font-bold mb-1">
+                            <i class="fa-solid fa-clipboard-list mr-1"></i> งานทั่วไป / เตรียมของ
+                        </span>
+                        <p class="font-bold text-pastel-ink">${escapeHtml(j.title)}</p>
+                        ${(j.time || j.location) ? `<p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-mustardDark mr-1"></i> ${escapeHtml(j.time || '-')} ${j.location ? `| ${escapeHtml(j.location)}` : ''}</p>` : ''}
+                        ${j.notes ? `<p class="text-pastel-muted text-[11px]">${escapeHtml(j.notes)}</p>` : ''}
+                    </div>
+                    <div class="flex flex-col gap-1 shrink-0">
+                        <button type="button" onclick="openEditCustomJob('${j.id}')" class="px-2 py-1 rounded-lg bg-pastel-bg hover:bg-pastel-mustard text-pastel-ink text-[10px] font-bold">
+                            <i class="fa-solid fa-pen"></i> แก้ไข
+                        </button>
+                        <button type="button" onclick="deleteCustomJob('${j.id}')" class="px-2 py-1 rounded-lg bg-pastel-peachLight hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold">
+                            <i class="fa-solid fa-trash"></i> ลบ
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const customJobsContainer = document.getElementById('dailyCustomJobsList');
+            if (customJobsContainer) {
+                if (dayCustomJobs.length === 0) {
+                    customJobsContainer.innerHTML = `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ยังไม่มีรายการเพิ่มเติม กด "+ เพิ่ม" ด้านบน</div>`;
+                } else {
+                    customJobsContainer.innerHTML = customJobsHtml;
+                }
+            }
+
+            // 5. Render Combined Editable List inside Popup Modal
+            const popupAllJobs = document.getElementById('popupAllJobsList');
+            if (popupAllJobs) {
+                const combinedHtml = pickupHtml + returnHtml + photoJobsHtml + customJobsHtml;
+                popupAllJobs.innerHTML = combinedHtml || `<div class="bg-pastel-bg rounded-2xl p-5 text-center text-xs text-pastel-muted">ยังไม่มีรายการ Job List ในวันนี้ กดปุ่ม <strong>"+ เพิ่ม Job List"</strong> ด้านบนเพื่อเพิ่มงานได้เลย</div>`;
+            }
+        }
+
+        // =========================================================================
+        // JOB LIST EDITOR (ADD / EDIT / DELETE DAILY TASKS, RENTALS & PHOTO JOBS)
+        // =========================================================================
+        function openJobListEditorModal() {
+            document.getElementById('editJobId').value = '';
+            document.getElementById('editJobSourceType').value = 'custom';
+            document.getElementById('jobEditorModalTitle').textContent = 'เพิ่มรายการใน Job List ประจำวัน';
+            document.getElementById('jobEditorDateSubtitle').textContent = `วันที่เลือก: ${selectedMasterDateStr}`;
+            document.getElementById('jobCategorySelect').disabled = false;
+            document.getElementById('jobCategorySelect').value = 'custom';
+            document.getElementById('jobDateInput').value = selectedMasterDateStr;
+            document.getElementById('jobTitleInput').value = '';
+            document.getElementById('jobTimeInput').value = '';
+            document.getElementById('jobLocationInput').value = '';
+            document.getElementById('jobNotesInput').value = '';
+
+            document.getElementById('jobListEditorModal').classList.remove('hidden');
+            document.getElementById('jobListEditorModal').classList.add('flex');
+        }
+
+        function openEditCustomJob(jobId) {
+            const job = customJobs.find(j => j.id === jobId);
+            if (!job) return;
+            document.getElementById('editJobId').value = job.id;
+            document.getElementById('editJobSourceType').value = 'custom';
+            document.getElementById('jobEditorModalTitle').textContent = 'แก้ไขรายการ Job List';
+            document.getElementById('jobEditorDateSubtitle').textContent = `แก้ไขงานประจำวันที่ ${job.date}`;
+            document.getElementById('jobCategorySelect').value = 'custom';
+            document.getElementById('jobCategorySelect').disabled = true;
+            document.getElementById('jobDateInput').value = job.date;
+            document.getElementById('jobTitleInput').value = job.title;
+            document.getElementById('jobTimeInput').value = job.time || '';
+            document.getElementById('jobLocationInput').value = job.location || '';
+            document.getElementById('jobNotesInput').value = job.notes || '';
+
+            document.getElementById('jobListEditorModal').classList.remove('hidden');
+            document.getElementById('jobListEditorModal').classList.add('flex');
+        }
+
+        function openEditRentalJob(rentalId, mode = 'pickup') {
+            const r = rentals.find(item => item.id === rentalId);
+            if (!r) return;
+            document.getElementById('editJobId').value = r.id;
+            document.getElementById('editJobSourceType').value = mode === 'pickup' ? 'rental-pickup' : 'rental-return';
+            document.getElementById('jobEditorModalTitle').textContent = mode === 'pickup' ? 'แก้ไขคิวส่งมอบกล้อง (รับ)' : 'แก้ไขคิวรับคืนกล้อง (คืน)';
+            document.getElementById('jobEditorDateSubtitle').textContent = `${r.cameraName} - ลูกค้า: ${r.borrowerName}`;
+            document.getElementById('jobCategorySelect').value = 'rental';
+            document.getElementById('jobCategorySelect').disabled = true;
+            document.getElementById('jobDateInput').value = mode === 'pickup' ? r.pickupDate : r.returnDate;
+            document.getElementById('jobTitleInput').value = `${r.cameraName} (${r.borrowerName})`;
+            document.getElementById('jobTimeInput').value = mode === 'pickup' ? (r.pickupTime || '') : (r.returnTime || '');
+            document.getElementById('jobLocationInput').value = mode === 'pickup' ? (r.pickupLocation || '') : (r.returnLocation || '');
+            document.getElementById('jobNotesInput').value = r.borrowerSocial || '';
+
+            document.getElementById('jobListEditorModal').classList.remove('hidden');
+            document.getElementById('jobListEditorModal').classList.add('flex');
+        }
+
+        function openEditPhotoJob(bookingId) {
+            const p = photographerBookings.find(item => item.id === bookingId);
+            if (!p) return;
+            document.getElementById('editJobId').value = p.id;
+            document.getElementById('editJobSourceType').value = 'photo';
+            document.getElementById('jobEditorModalTitle').textContent = 'แก้ไขคิวงานช่างภาพ';
+            document.getElementById('jobEditorDateSubtitle').textContent = `ลูกค้า: ${p.customerName} (${p.customerPhone})`;
+            document.getElementById('jobCategorySelect').value = 'photo';
+            document.getElementById('jobCategorySelect').disabled = true;
+            document.getElementById('jobDateInput').value = p.shootDate;
+            document.getElementById('jobTitleInput').value = p.packageName;
+            document.getElementById('jobTimeInput').value = p.shootTime || '';
+            document.getElementById('jobLocationInput').value = p.shootLocation || '';
+            document.getElementById('jobNotesInput').value = p.notes || '';
+
+            document.getElementById('jobListEditorModal').classList.remove('hidden');
+            document.getElementById('jobListEditorModal').classList.add('flex');
+        }
+
+        function toggleJobEditorFields() {
+            // Optional dynamic placeholder adjustment
+        }
+
+        function closeJobListEditorModal() {
+            document.getElementById('jobListEditorModal').classList.add('hidden');
+            document.getElementById('jobListEditorModal').classList.remove('flex');
+        }
+
+        function handleSaveJobListItem(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editJobId').value;
+            const sourceType = document.getElementById('editJobSourceType').value;
+            const category = document.getElementById('jobCategorySelect').value;
+            const dateVal = document.getElementById('jobDateInput').value;
+            const titleVal = document.getElementById('jobTitleInput').value.trim();
+            const timeVal = document.getElementById('jobTimeInput').value.trim();
+            const locVal = document.getElementById('jobLocationInput').value.trim();
+            const notesVal = document.getElementById('jobNotesInput').value.trim();
+
+            if (sourceType === 'rental-pickup' && editId) {
+                const r = rentals.find(item => item.id === editId);
+                if (r) {
+                    r.pickupDate = dateVal;
+                    r.pickupTime = timeVal;
+                    r.pickupLocation = locVal;
+                    showToast('อัปเดตข้อมูลคิวรับกล้องเรียบร้อย!');
+                }
+            } else if (sourceType === 'rental-return' && editId) {
+                const r = rentals.find(item => item.id === editId);
+                if (r) {
+                    r.returnDate = dateVal;
+                    r.returnTime = timeVal;
+                    r.returnLocation = locVal;
+                    showToast('อัปเดตข้อมูลคิวคืนกล้องเรียบร้อย!');
+                }
+            } else if (sourceType === 'photo' && editId) {
+                const p = photographerBookings.find(item => item.id === editId);
+                if (p) {
+                    p.shootDate = dateVal;
+                    p.packageName = titleVal;
+                    p.shootTime = timeVal;
+                    p.shootLocation = locVal;
+                    p.notes = notesVal;
+                    showToast('อัปเดตคิวงานช่างภาพเรียบร้อย!');
+                }
+            } else if (editId) {
+                const idx = customJobs.findIndex(j => j.id === editId);
+                if (idx !== -1) {
+                    customJobs[idx] = { ...customJobs[idx], date: dateVal, title: titleVal, time: timeVal, location: locVal, notes: notesVal };
+                    showToast('แก้ไขรายการ Job List เรียบร้อย!');
+                }
+            } else {
+                // Adding new item
+                if (category === 'photo') {
+                    photographerBookings.unshift({
+                        id: 'photo-' + Date.now(),
+                        customerName: locVal || 'ลูกค้าจองผ่านปฏิทิน',
+                        customerPhone: '-',
+                        customerSocial: '-',
+                        packageName: titleVal,
+                        eventType: 'ถ่ายภาพ',
+                        shootDate: dateVal,
+                        shootTime: timeVal || 'ตามนัดหมาย',
+                        shootLocation: locVal || '-',
+                        notes: notesVal,
+                        totalPrice: 990,
+                        paymentStatus: 'unpaid',
+                        slipImage: '',
+                        status: 'confirmed'
+                    });
+                    showToast('เพิ่มคิวช่างภาพใน Job List เรียบร้อย!');
+                } else {
+                    customJobs.unshift({
+                        id: 'job-' + Date.now(),
+                        date: dateVal,
+                        title: titleVal,
+                        time: timeVal,
+                        location: locVal,
+                        notes: notesVal
+                    });
+                    showToast('เพิ่มรายการใน Job List เรียบร้อย!');
+                }
+            }
+
+            selectedMasterDateStr = dateVal;
+            saveData(true);
+            renderAll();
+            closeJobListEditorModal();
+        }
+
+        function deleteCustomJob(jobId) {
+            customJobs = customJobs.filter(j => j.id !== jobId);
+            saveData(true);
+            renderAll();
+            showToast('ลบรายการออกจาก Job List แล้ว', 'info');
         }
 
         function openRentModalWithDate(cameraId, pickupDateStr) {
