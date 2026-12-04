@@ -954,6 +954,16 @@
                     <i class="fa-solid fa-pen-to-square"></i>
                 </div>
                 <div>
+                    <h3 id="jobEditorModalTitle" class="text-lg font-bold text-pastel-teal">เพิ่มรายการใน Job List ประจำวัน</h3>
+                    <p id="jobEditorDateSubtitle" class="text-xs text-pastel-muted">วันที่เลือก: -</p>
+                </div>
+            </div>
+
+            <form id="jobListEditorForm" onsubmit="handleSaveJobListItem(event)" class="space-y-4">
+                <input type="hidden" id="editJobId">
+                <input type="hidden" id="editJobSourceType" value="custom">
+
+                <div>
                     <label class="block text-xs font-bold text-pastel-ink mb-1">ประเภทงาน (Category) <span class="text-pastel-peach">*สามารถแก้ไข/พิมพ์เองได้</span></label>
                     <input type="text" id="jobCategoryInput" list="jobCategoryPresets" required placeholder="เลือกหรือพิมพ์ประเภทงานเอง..."
                            class="w-full px-3.5 py-2.5 bg-pastel-bg border border-pastel-border rounded-xl text-sm text-pastel-ink focus:outline-none focus:border-pastel-teal">
@@ -1002,6 +1012,26 @@
                     <button type="submit" class="flex-1 py-3 rounded-xl btn-pastel-teal font-bold text-sm">
                         <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึก Job List
                     </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL: PHOTOGRAPHER PACKAGES EDITOR (ตั้งชื่องานและค่าจ้างช่างภาพเอง)
+         ========================================================================= -->
+    <div id="photoPackagesEditorModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white border border-pastel-border rounded-3xl max-w-2xl w-full p-6 sm:p-7 relative shadow-2xl my-auto max-h-[90vh] overflow-y-auto">
+            <button onclick="closePhotoPackagesEditor()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-pastel-bg hover:bg-pastel-peachLight text-pastel-muted hover:text-pastel-ink flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-xl font-bold text-pastel-teal mb-1">ตั้งชื่องานและราคาค่าจ้างช่างภาพ</h3>
+            <p class="text-xs text-pastel-muted mb-5">แก้ไขชื่อแพ็กเกจ รายละเอียด และราคาค่าจ้างตามต้องการ</p>
+            <form onsubmit="savePhotoPackagesConfig(event)" class="space-y-4">
+                <div id="photoPackageEditorList" class="space-y-4"></div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closePhotoPackagesEditor()" class="flex-1 py-3 rounded-xl bg-pastel-bg hover:bg-pastel-border text-pastel-ink font-bold text-sm">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl btn-pastel-mustard font-bold text-sm">บันทึกการตั้งค่า</button>
                 </div>
             </form>
         </div>
@@ -1761,15 +1791,34 @@
             }
         }
 
+        function updateBadges() {
+            const activeCount = rentals.filter(r => r.status === 'active').length;
+            const badge = document.getElementById('activeRentalsBadge');
+            if (badge) {
+                badge.textContent = activeCount;
+                if (activeCount > 0) {
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
         // =========================================================================
-        // UTILITY & DATE HELPERS
+        // HELPER UTILITIES (DATE, ESCAPE, TOAST, IMAGE COMPRESSOR)
         // =========================================================================
         function formatDateISO(dateObj) {
-            if (!(dateObj instanceof Date) || isNaN(dateObj)) return '';
             const y = dateObj.getFullYear();
             const m = String(dateObj.getMonth() + 1).padStart(2, '0');
             const d = String(dateObj.getDate()).padStart(2, '0');
             return `${y}-${m}-${d}`;
+        }
+
+        function formatThaiDateLabel(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            return `${d} ${thaiMonths[(m || 1) - 1]} ${y + 543}`;
         }
 
         function escapeHtml(str) {
@@ -1788,36 +1837,35 @@
             const toast = document.createElement('div');
             const bgClass = type === 'error'
                 ? 'bg-pastel-peach text-white border-pastel-peach'
-                : (type === 'info' ? 'bg-pastel-teal text-white border-pastel-teal' : 'bg-white text-pastel-ink border-pastel-teal');
-            const icon = type === 'error' ? 'fa-circle-exclamation' : (type === 'info' ? 'fa-circle-info' : 'fa-circle-check text-pastel-teal');
-
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-bold transition-all ${bgClass}`;
-            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${escapeHtml(message)}</span>`;
+                : type === 'info'
+                    ? 'bg-pastel-mustard text-pastel-ink border-pastel-mustardDark'
+                    : 'bg-pastel-teal text-white border-pastel-tealDark';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
-
             setTimeout(() => {
                 toast.style.opacity = '0';
                 setTimeout(() => toast.remove(), 300);
-            }, 3500);
+            }, 3200);
         }
 
-        function compressImageToDataURL(file, maxWidth = 650, quality = 0.72) {
+        function compressImageToDataURL(file, maxWidth = 500, quality = 0.72) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     const img = new Image();
                     img.onload = () => {
                         const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
                         }
-                        canvas.width = width;
-                        canvas.height = height;
+                        canvas.width = w;
+                        canvas.height = h;
                         const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, w, h);
                         resolve(canvas.toDataURL('image/jpeg', quality));
                     };
                     img.onerror = reject;
@@ -1831,6 +1879,28 @@
         // =========================================================================
         // NAVIGATION & ADMIN AUTHENTICATION
         // =========================================================================
+        function switchTab(tabName) {
+            const allTabs = ['catalog', 'photographer', 'dashboard', 'admin'];
+            allTabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (sec) sec.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-white', 'text-pastel-teal', 'shadow-sm', 'font-bold');
+                    btn.classList.add('text-white', 'font-semibold');
+                }
+            });
+
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.remove('text-white', 'font-semibold');
+                activeBtn.classList.add('bg-white', 'text-pastel-teal', 'shadow-sm', 'font-bold');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function isAdminLoggedIn() {
             return localStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === 'true';
         }
@@ -1838,28 +1908,40 @@
         function checkAdminAuthState() {
             const loggedIn = isAdminLoggedIn();
             const guestBtn = document.getElementById('guestAdminLoginBtn');
-            const adminControls = document.getElementById('adminNavControls');
-            const navDashboard = document.getElementById('nav-dashboard');
+            const adminCtrl = document.getElementById('adminNavControls');
+            const navDash = document.getElementById('nav-dashboard');
             const navAdmin = document.getElementById('nav-admin');
             const heroReturnBtn = document.getElementById('heroAdminReturnBtn');
 
             if (loggedIn) {
-                guestBtn.classList.add('hidden');
-                adminControls.classList.remove('hidden');
-                adminControls.classList.add('flex');
-                navDashboard.classList.remove('hidden');
-                navDashboard.classList.add('flex');
-                navAdmin.classList.remove('hidden');
-                navAdmin.classList.add('flex');
+                if (guestBtn) guestBtn.classList.add('hidden');
+                if (adminCtrl) {
+                    adminCtrl.classList.remove('hidden');
+                    adminCtrl.classList.add('flex');
+                }
+                if (navDash) {
+                    navDash.classList.remove('hidden');
+                    navDash.classList.add('flex');
+                }
+                if (navAdmin) {
+                    navAdmin.classList.remove('hidden');
+                    navAdmin.classList.add('flex');
+                }
                 if (heroReturnBtn) heroReturnBtn.classList.remove('hidden');
             } else {
-                guestBtn.classList.remove('hidden');
-                adminControls.classList.add('hidden');
-                adminControls.classList.remove('flex');
-                navDashboard.classList.add('hidden');
-                navDashboard.classList.remove('flex');
-                navAdmin.classList.add('hidden');
-                navAdmin.classList.remove('flex');
+                if (guestBtn) guestBtn.classList.remove('hidden');
+                if (adminCtrl) {
+                    adminCtrl.classList.add('hidden');
+                    adminCtrl.classList.remove('flex');
+                }
+                if (navDash) {
+                    navDash.classList.add('hidden');
+                    navDash.classList.remove('flex');
+                }
+                if (navAdmin) {
+                    navAdmin.classList.add('hidden');
+                    navAdmin.classList.remove('flex');
+                }
                 if (heroReturnBtn) heroReturnBtn.classList.add('hidden');
             }
         }
@@ -1878,15 +1960,13 @@
             e.preventDefault();
             const user = document.getElementById('adminUsernameInput').value.trim();
             const pass = document.getElementById('adminPasswordInput').value.trim();
-
             if (user === ADMIN_CREDENTIALS.USERNAME && pass === ADMIN_CREDENTIALS.PASSWORD) {
                 localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
                 checkAdminAuthState();
                 closeAdminLoginModal();
                 showToast('เข้าสู่ระบบ Admin สำเร็จ!');
-                switchTab('dashboard');
             } else {
-                showToast('Username หรือ Password ไม่ถูกต้อง', 'error');
+                showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
             }
         }
 
@@ -1897,256 +1977,264 @@
             showToast('ออกจากระบบ Admin เรียบร้อยแล้ว', 'info');
         }
 
-        function switchTab(tabName) {
-            if ((tabName === 'dashboard' || tabName === 'admin') && !isAdminLoggedIn()) {
-                openAdminLoginModal();
-                return;
-            }
+        // =========================================================================
+        // CATALOG RENDERING & AVAILABILITY CHECK
+        // =========================================================================
+        function isCameraBookedOnDate(cameraId, dateStr) {
+            return rentals.some(r =>
+                r.cameraId === cameraId &&
+                r.status === 'active' &&
+                r.pickupDate <= dateStr &&
+                r.returnDate >= dateStr
+            );
+        }
 
-            ['catalog', 'photographer', 'dashboard', 'admin'].forEach(t => {
-                const sec = document.getElementById(`tab-${t}`);
-                const btn = document.getElementById(`nav-${t}`);
-                if (sec) sec.classList.add('hidden');
-                if (btn) {
-                    btn.classList.remove('bg-white', 'text-pastel-teal', 'shadow-sm', 'font-bold');
-                    btn.classList.add('text-white', 'font-semibold');
-                }
+        function renderCatalog() {
+            const grid = document.getElementById('cameraGrid');
+            const emptyState = document.getElementById('emptyCatalogState');
+            if (!grid) return;
+
+            const searchVal = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+            const statusVal = document.getElementById('statusFilter')?.value || 'all';
+            const todayStr = formatDateISO(new Date());
+
+            const availTodayCount = cameras.filter(c => !isCameraBookedOnDate(c.id, todayStr) && c.status === 'available').length;
+            const heroCountEl = document.getElementById('heroAvailableCount');
+            if (heroCountEl) heroCountEl.textContent = availTodayCount;
+
+            const filtered = cameras.filter(cam => {
+                const bookedToday = isCameraBookedOnDate(cam.id, todayStr) || cam.status === 'rented';
+                const matchesSearch = !searchVal ||
+                    cam.brand.toLowerCase().includes(searchVal) ||
+                    cam.model.toLowerCase().includes(searchVal) ||
+                    cam.color.toLowerCase().includes(searchVal) ||
+                    cam.serial.toLowerCase().includes(searchVal);
+                const matchesStatus = statusVal === 'all' ||
+                    (statusVal === 'available' && !bookedToday) ||
+                    (statusVal === 'rented' && bookedToday);
+                return matchesSearch && matchesStatus;
             });
 
-            const activeSec = document.getElementById(`tab-${tabName}`);
-            const activeBtn = document.getElementById(`nav-${tabName}`);
-            if (activeSec) activeSec.classList.remove('hidden');
-            if (activeBtn) {
-                activeBtn.classList.add('bg-white', 'text-pastel-teal', 'shadow-sm', 'font-bold');
-                activeBtn.classList.remove('text-white', 'font-semibold');
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
             }
+            if (emptyState) emptyState.classList.add('hidden');
 
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            grid.innerHTML = filtered.map(cam => {
+                const bookedToday = isCameraBookedOnDate(cam.id, todayStr) || cam.status === 'rented';
+                return `
+                    <div class="camera-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 ${!bookedToday ? 'bg-pastel-tealLight text-pastel-teal' : 'bg-pastel-peachLight text-pastel-peach'}">
+                                    <span class="w-2 h-2 rounded-full ${!bookedToday ? 'bg-pastel-teal' : 'bg-pastel-peach'}"></span>
+                                    ${!bookedToday ? 'ว่างพร้อมเช่า' : 'กำลังถูกยืม'}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-pastel-bg border border-pastel-border text-[11px] font-semibold text-pastel-ink">
+                                    สี: ${escapeHtml(cam.color)}
+                                </span>
+                            </div>
+
+                            <div class="relative h-48 bg-pastel-cream/60 rounded-2xl p-4 flex items-center justify-center mb-4 overflow-hidden">
+                                <img src="${cam.image || GITHUB_CANON_IXY_URL}"
+                                     onerror="this.src=PINK_CANON_IXY_FALLBACK"
+                                     alt="${escapeHtml(cam.brand)} ${escapeHtml(cam.model)}"
+                                     class="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105">
+                                <span class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded bg-white/90 text-[10px] font-mono text-pastel-muted border border-pastel-border">
+                                    ${escapeHtml(cam.serial)}
+                                </span>
+                            </div>
+
+                            <p class="text-xs font-bold text-pastel-peach uppercase tracking-wider">${escapeHtml(cam.brand)}</p>
+                            <h3 class="text-lg font-bold text-pastel-ink mt-0.5">${escapeHtml(cam.model)}</h3>
+                            <p class="text-xs text-pastel-muted mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(cam.details || 'อุปกรณ์ครบพร้อมใช้งาน ตรวจเช็กสภาพเรียบร้อย')}</p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-pastel-border space-y-2.5">
+                            <button type="button" onclick="openAvailabilityCalendar('${cam.id}')"
+                                    class="w-full py-2 rounded-xl bg-pastel-tealLight/70 hover:bg-pastel-teal text-pastel-teal hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-regular fa-calendar-days"></i> เช็กคิวว่าง (ดูปฏิทินรายวัน)
+                            </button>
+
+                            <div class="flex items-center justify-between gap-2 pt-1">
+                                <div>
+                                    <span class="text-[11px] text-pastel-muted block">ค่าเช่าเริ่มต้น</span>
+                                    <span class="text-xl font-black text-pastel-teal">฿${Number(cam.price).toLocaleString()}</span>
+                                    <span class="text-xs text-pastel-muted">/วัน</span>
+                                </div>
+                                <button type="button" onclick="openRentModal('${cam.id}')"
+                                        class="px-5 py-2.5 rounded-xl btn-pastel-mustard text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                                    <span>จองเช่ากล้อง</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        function selectTodayOnMasterCalendar() {
-            masterCalendarViewDate = new Date();
-            selectedMasterDateStr = formatDateISO(new Date());
+        // =========================================================================
+        // MASTER OVERVIEW CALENDARS (CAMERA AVAILABILITY + DAILY JOB LIST)
+        // =========================================================================
+        function changeMasterCalendarMonth(offset) {
+            masterCalendarViewDate = new Date(masterCalendarViewDate.getFullYear(), masterCalendarViewDate.getMonth() + offset, 1);
             renderMasterCalendars();
-        }
-
-        function changeMasterCalendarMonth(delta) {
-            masterCalendarViewDate.setMonth(masterCalendarViewDate.getMonth() + delta);
-            renderMasterCalendars();
-        }
-
-        function selectMasterCalendarDate(dateStr, openPopup = true) {
-            selectedMasterDateStr = dateStr;
-            renderMasterCalendars();
-            if (openPopup) {
-                openDailyDetailPopup(dateStr);
-            }
-        }
-
-        function openDailyDetailPopup(dateStr) {
-            selectedMasterDateStr = dateStr;
-            renderSelectedMasterDateDetails();
-            const modal = document.getElementById('dailyDetailPopupModal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        function closeDailyDetailPopup() {
-            const modal = document.getElementById('dailyDetailPopupModal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
         }
 
         function renderMasterCalendars() {
+            const year = masterCalendarViewDate.getFullYear();
+            const month = masterCalendarViewDate.getMonth();
+            const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            const monthLabel = `${thaiMonths[month]} ${year + 543}`;
+
+            const camLabelEl = document.getElementById('masterCamMonthLabel');
+            const jobLabelEl = document.getElementById('masterJobMonthLabel');
+            if (camLabelEl) camLabelEl.textContent = monthLabel;
+            if (jobLabelEl) jobLabelEl.textContent = monthLabel;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
             const camGrid = document.getElementById('masterCameraCalendarGrid');
             const jobGrid = document.getElementById('masterJobCalendarGrid');
             if (!camGrid || !jobGrid) return;
 
-            const year = masterCalendarViewDate.getFullYear();
-            const month = masterCalendarViewDate.getMonth();
-            const thaiMonths = [
-                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-            ];
-            const monthLabelText = `${thaiMonths[month]} ${year + 543}`;
-            document.getElementById('masterCamMonthLabel').textContent = monthLabelText;
-            document.getElementById('masterJobMonthLabel').textContent = monthLabelText;
+            let camCells = '';
+            let jobCells = '';
 
-            const firstDayOfMonth = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const activeRentals = rentals.filter(r => r.status === 'active');
-
-            let camCellsHtml = '';
-            let jobCellsHtml = '';
-
-            for (let i = 0; i < firstDayOfMonth; i++) {
-                camCellsHtml += `<div class="min-h-[68px] sm:min-h-[78px] rounded-2xl bg-pastel-bg/40"></div>`;
-                jobCellsHtml += `<div class="min-h-[68px] sm:min-h-[78px] rounded-2xl bg-pastel-bg/40"></div>`;
+            for (let i = 0; i < firstDay; i++) {
+                camCells += `<div class="h-20 sm:h-24 rounded-2xl bg-pastel-bg/40"></div>`;
+                jobCells += `<div class="h-20 sm:h-24 rounded-2xl bg-pastel-bg/40"></div>`;
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const isSelected = dateStr === selectedMasterDateStr;
+                const isSelected = selectedMasterDateStr === dateStr;
 
-                // Determine which cameras are available on this dateStr
-                const availableCamsOnDate = cameras.filter(cam => {
-                    const isBooked = activeRentals.some(r =>
-                        r.cameraId === cam.id &&
-                        dateStr >= r.pickupDate &&
-                        dateStr <= r.returnDate
-                    );
-                    return !isBooked;
-                });
-
-                const availCount = availableCamsOnDate.length;
+                // Camera Availability for dateStr
+                const availCams = cameras.filter(c => !isCameraBookedOnDate(c.id, dateStr));
                 const totalCams = cameras.length;
-                const camNamesPreview = availableCamsOnDate.slice(0, 2).map(c => escapeHtml(c.model)).join(', ');
-                const extraCount = availCount > 2 ? ` +${availCount - 2}` : '';
+                const allBooked = totalCams > 0 && availCams.length === 0;
+                const availModelsText = availCams.length === 0
+                    ? 'เต็มทั้งหมด'
+                    : availCams.slice(0, 2).map(c => c.model.split(' ')[0]).join(', ') + (availCams.length > 2 ? ` +${availCams.length - 2}` : '');
 
-                // Camera Availability Cell
-                const camCellStyle = isSelected
-                    ? 'bg-pastel-mustard/35 border-2 border-pastel-mustardDark shadow-sm'
-                    : (availCount > 0
-                        ? 'bg-pastel-tealLight/50 hover:bg-pastel-tealLight border border-pastel-teal/25'
-                        : 'bg-pastel-peachLight/60 hover:bg-pastel-peachLight border border-pastel-peach/30');
+                const camCardStyle = isSelected
+                    ? 'bg-pastel-mustard/30 border-2 border-pastel-mustardDark shadow-xs'
+                    : allBooked
+                        ? 'bg-pastel-peachLight/60 border border-pastel-peach/40 hover:border-pastel-peach'
+                        : 'bg-pastel-tealLight/50 border border-pastel-teal/25 hover:border-pastel-teal';
 
-                camCellsHtml += `
+                camCells += `
                     <button type="button" onclick="selectMasterCalendarDate('${dateStr}', true, 'camera')"
-                            class="min-h-[68px] sm:min-h-[78px] p-1.5 rounded-2xl text-left flex flex-col justify-between transition-all cursor-pointer ${camCellStyle}">
+                            class="h-20 sm:h-24 p-1.5 sm:p-2 rounded-2xl text-left flex flex-col justify-between transition-all ${camCardStyle}">
                         <div class="flex items-center justify-between w-full">
-                            <span class="text-xs font-black ${isSelected ? 'text-pastel-ink' : (availCount > 0 ? 'text-pastel-teal' : 'text-pastel-peach')}">${day}</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${availCount > 0 ? 'bg-white text-pastel-teal' : 'bg-pastel-peach text-white'}">
-                                ${availCount}/${totalCams}
+                            <span class="text-xs sm:text-sm font-bold text-pastel-ink">${day}</span>
+                            <span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white/90 ${allBooked ? 'text-pastel-peach' : 'text-pastel-teal'}">
+                                ${availCams.length}/${totalCams}
                             </span>
                         </div>
-                        <div class="w-full mt-1">
-                            ${availCount > 0
-                                ? `<p class="text-[9px] leading-tight text-pastel-ink font-semibold line-clamp-2">${camNamesPreview}${extraCount}</p>`
-                                : `<p class="text-[9px] leading-tight text-pastel-peach font-bold">คิวเต็ม</p>`
-                            }
-                        </div>
+                        <p class="text-[9px] sm:text-[10px] leading-tight line-clamp-2 font-semibold ${allBooked ? 'text-pastel-peach' : 'text-pastel-ink'}">
+                            ${escapeHtml(availModelsText)}
+                        </p>
                     </button>
                 `;
 
-                // Determine daily jobs (Pickup, Return, Photographer, Custom Tasks)
-                const pickups = activeRentals.filter(r => r.pickupDate === dateStr);
-                const returns = activeRentals.filter(r => r.returnDate === dateStr);
-                const photos = photographerBookings.filter(p => p.shootDate === dateStr);
-                const customs = customJobs.filter(j => j.date === dateStr);
-                const hasJobs = pickups.length > 0 || returns.length > 0 || photos.length > 0 || customs.length > 0;
+                // Job List counts for dateStr
+                const pickupCount = rentals.filter(r => r.pickupDate === dateStr && r.status === 'active').length;
+                const returnCount = rentals.filter(r => r.returnDate === dateStr && r.status === 'active').length;
+                const photoCount = photographerBookings.filter(p => p.shootDate === dateStr).length;
+                const customCount = customJobs.filter(j => j.date === dateStr).length;
+                const hasJobs = (pickupCount + returnCount + photoCount + customCount) > 0;
 
-                const jobCellStyle = isSelected
-                    ? 'bg-pastel-mustard/35 border-2 border-pastel-mustardDark shadow-sm'
-                    : (hasJobs
-                        ? 'bg-pastel-cream hover:bg-pastel-peachLight/60 border border-pastel-peach/40'
-                        : 'bg-pastel-bg hover:bg-pastel-cream/60 border border-pastel-border/60');
+                const jobCardStyle = isSelected
+                    ? 'bg-pastel-mustard/30 border-2 border-pastel-mustardDark shadow-xs'
+                    : hasJobs
+                        ? 'bg-pastel-cream border border-pastel-peach/40 hover:border-pastel-peach'
+                        : 'bg-white border border-pastel-border/80 hover:border-pastel-tealSoft';
 
-                jobCellsHtml += `
+                jobCells += `
                     <button type="button" onclick="selectMasterCalendarDate('${dateStr}', true, 'job')"
-                            class="min-h-[68px] sm:min-h-[78px] p-1.5 rounded-2xl text-left flex flex-col justify-between transition-all cursor-pointer ${jobCellStyle}">
+                            class="h-20 sm:h-24 p-1.5 sm:p-2 rounded-2xl text-left flex flex-col justify-between transition-all ${jobCardStyle}">
                         <div class="flex items-center justify-between w-full">
-                            <span class="text-xs font-black ${isSelected ? 'text-pastel-ink' : 'text-pastel-muted'}">${day}</span>
+                            <span class="text-xs sm:text-sm font-bold text-pastel-ink">${day}</span>
                             ${hasJobs ? `<span class="w-2 h-2 rounded-full bg-pastel-peach"></span>` : ''}
                         </div>
-                        <div class="w-full space-y-0.5 mt-1">
-                            ${pickups.length > 0 ? `<div class="text-[9px] px-1 rounded bg-pastel-teal text-white font-bold truncate">รับ ${pickups.length}</div>` : ''}
-                            ${returns.length > 0 ? `<div class="text-[9px] px-1 rounded bg-pastel-peach text-white font-bold truncate">คืน ${returns.length}</div>` : ''}
-                            ${photos.length > 0 ? `<div class="text-[9px] px-1 rounded bg-pastel-mustard text-pastel-ink font-bold truncate">ถ่าย ${photos.length}</div>` : ''}
-                            ${customs.length > 0 ? `<div class="text-[9px] px-1 rounded bg-white border border-pastel-border text-pastel-ink font-bold truncate">งาน ${customs.length}</div>` : ''}
-                            ${!hasJobs ? `<div class="text-[9px] text-pastel-muted/60">-</div>` : ''}
+                        <div class="space-y-0.5 w-full overflow-hidden">
+                            ${pickupCount > 0 ? `<div class="px-1.5 py-0.2 rounded bg-pastel-teal text-white text-[9px] font-bold truncate">รับ ${pickupCount}</div>` : ''}
+                            ${returnCount > 0 ? `<div class="px-1.5 py-0.2 rounded bg-pastel-peach text-white text-[9px] font-bold truncate">คืน ${returnCount}</div>` : ''}
+                            ${photoCount > 0 ? `<div class="px-1.5 py-0.2 rounded bg-pastel-mustard text-pastel-ink text-[9px] font-bold truncate">ถ่าย ${photoCount}</div>` : ''}
+                            ${customCount > 0 ? `<div class="px-1.5 py-0.2 rounded bg-pastel-ink text-white text-[9px] font-bold truncate">งาน ${customCount}</div>` : ''}
+                            ${!hasJobs ? `<span class="text-[10px] text-pastel-muted">-</span>` : ''}
                         </div>
                     </button>
                 `;
             }
 
-            camGrid.innerHTML = camCellsHtml;
-            jobGrid.innerHTML = jobCellsHtml;
-
+            camGrid.innerHTML = camCells;
+            jobGrid.innerHTML = jobCells;
             renderSelectedMasterDateDetails();
         }
 
         function renderSelectedMasterDateDetails() {
             const dateStr = selectedMasterDateStr;
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const thaiMonths = [
-                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-            ];
-            const thaiDateTitle = `รายละเอียดประจำวันที่ ${d} ${thaiMonths[m - 1]} ${y + 543}`;
-            document.getElementById('selectedMasterDateTitle').textContent = thaiDateTitle;
-            if (document.getElementById('popupDateTitle')) {
-                document.getElementById('popupDateTitle').textContent = thaiDateTitle;
-            }
+            const thaiDate = formatThaiDateLabel(dateStr);
 
-            const activeRentals = rentals.filter(r => r.status === 'active');
+            const titleEl = document.getElementById('selectedMasterDateTitle');
+            const popupTitleEl = document.getElementById('popupDateTitle');
+            if (titleEl) titleEl.textContent = `รายละเอียดประจำวันที่ ${thaiDate}`;
+            if (popupTitleEl) popupTitleEl.textContent = `รายละเอียดประจำวันที่ ${thaiDate}`;
 
-            // 1. Render Camera Visuals for Selected Date
-            let availCount = 0;
+            const availCams = cameras.filter(c => !isCameraBookedOnDate(c.id, dateStr));
+            const summaryText = `ว่าง ${availCams.length} จาก ${cameras.length} ตัว`;
+            const badgeEl = document.getElementById('selectedDateSummaryBadge');
+            const popupBadgeEl = document.getElementById('popupAvailBadge');
+            if (badgeEl) badgeEl.textContent = summaryText;
+            if (popupBadgeEl) popupBadgeEl.textContent = summaryText;
+
+            // 1. Camera Visual Cards for Selected Date
             const camCardsHtml = cameras.map(cam => {
-                const bookedRental = activeRentals.find(r =>
-                    r.cameraId === cam.id &&
-                    dateStr >= r.pickupDate &&
-                    dateStr <= r.returnDate
-                );
-                const isAvail = !bookedRental;
-                if (isAvail) availCount++;
-
-                const isContainImg = (cam.image && cam.image.startsWith('data:image/svg')) || (cam.image && cam.image.includes('canonixy.jpg'));
-
+                const isBooked = isCameraBookedOnDate(cam.id, dateStr);
                 return `
-                    <div onclick="${isAvail ? `closeDailyDetailPopup(); openRentModalWithDate('${cam.id}', '${dateStr}')` : `closeDailyDetailPopup(); openAvailabilityCalendar('${cam.id}')`}"
-                         class="cursor-pointer rounded-2xl border p-3 transition-all flex flex-col justify-between ${isAvail ? 'bg-white border-pastel-teal/40 hover:border-pastel-teal hover:shadow-md' : 'bg-pastel-bg border-pastel-peach/40 opacity-85'}">
-                        <div>
-                            <div class="relative h-28 bg-pastel-cream rounded-xl overflow-hidden flex items-center justify-center mb-2.5">
-                                <img src="${cam.image || GITHUB_CANON_IXY_URL}"
-                                     onerror="this.src=PINK_CANON_IXY_FALLBACK"
-                                     alt="${escapeHtml(cam.model)}"
-                                     class="w-full h-full ${isContainImg ? 'object-contain p-2' : 'object-cover'}">
-                                <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm ${isAvail ? 'bg-pastel-teal text-white' : 'bg-pastel-peach text-white'}">
-                                    ${isAvail ? 'ว่าง' : 'ติดคิว'}
-                                </span>
-                            </div>
-                            <p class="text-[10px] font-bold text-pastel-peach uppercase">${escapeHtml(cam.brand)}</p>
-                            <h5 class="text-xs font-bold text-pastel-ink line-clamp-1">${escapeHtml(cam.model)}</h5>
-                            <p class="text-[10px] text-pastel-muted mt-0.5">สี: ${escapeHtml(cam.color)}</p>
+                    <div ${!isBooked ? `onclick="closeDailyDetailPopup(); openRentModal('${cam.id}', '${dateStr}')"` : ''}
+                         class="rounded-2xl p-3 border transition-all ${!isBooked ? 'cursor-pointer bg-white border-pastel-teal/30 hover:border-pastel-teal hover:shadow-md' : 'bg-pastel-bg border-pastel-border opacity-70'}">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${!isBooked ? 'bg-pastel-teal text-white' : 'bg-pastel-peach text-white'}">
+                                ${!isBooked ? 'ว่าง' : 'ติดคิว'}
+                            </span>
                         </div>
-                        <div class="mt-2 pt-2 border-t border-pastel-border/60 text-[10px] font-bold text-center ${isAvail ? 'text-pastel-teal' : 'text-pastel-peach'}">
-                            ${isAvail ? 'คลิกเพื่อจองวันนี้ &rarr;' : `ติดคิวถึง ${bookedRental.returnDate}`}
+                        <div class="h-24 bg-pastel-cream/50 rounded-xl p-2 flex items-center justify-center mb-2">
+                            <img src="${cam.image || GITHUB_CANON_IXY_URL}" onerror="this.src=PINK_CANON_IXY_FALLBACK" class="max-h-full max-w-full object-contain">
                         </div>
+                        <p class="text-[10px] font-bold text-pastel-peach uppercase">${escapeHtml(cam.brand)}</p>
+                        <p class="text-xs font-bold text-pastel-ink truncate">${escapeHtml(cam.model)}</p>
+                        <p class="text-[10px] text-pastel-muted">สี: ${escapeHtml(cam.color)}</p>
+                        ${!isBooked ? `<p class="text-[11px] font-bold text-pastel-teal mt-1.5 text-center border-t border-pastel-border pt-1">คลิกเพื่อจองวันนี้ &rarr;</p>` : ''}
                     </div>
                 `;
             }).join('');
 
-            const summaryText = `ว่าง ${availCount} จาก ${cameras.length} ตัว`;
-            document.getElementById('selectedDateCamerasGrid').innerHTML = camCardsHtml || `<p class="text-xs text-pastel-muted col-span-full">ยังไม่มีข้อมูลกล้องในระบบ</p>`;
-            document.getElementById('selectedDateSummaryBadge').textContent = summaryText;
+            const inlineCamGrid = document.getElementById('selectedDateCamerasGrid');
+            const popupCamGrid = document.getElementById('popupCamerasGrid');
+            if (inlineCamGrid) inlineCamGrid.innerHTML = camCardsHtml;
+            if (popupCamGrid) popupCamGrid.innerHTML = camCardsHtml;
 
-            if (document.getElementById('popupCamerasGrid')) {
-                document.getElementById('popupCamerasGrid').innerHTML = camCardsHtml || `<p class="text-xs text-pastel-muted col-span-full">ยังไม่มีข้อมูลกล้องในระบบ</p>`;
-                document.getElementById('popupAvailBadge').textContent = summaryText;
-            }
+            // 2. Camera Pickup & Return Jobs
+            const dayPickups = rentals.filter(r => r.pickupDate === dateStr && r.status === 'active');
+            const dayReturns = rentals.filter(r => r.returnDate === dateStr && r.status === 'active');
 
-            // 2. Render Camera Jobs (Pickups & Returns)
-            const pickups = activeRentals.filter(r => r.pickupDate === dateStr);
-            const returns = activeRentals.filter(r => r.returnDate === dateStr);
-            const totalCamJobs = pickups.length + returns.length;
-            document.getElementById('dailyCameraJobCount').textContent = `${totalCamJobs} งาน`;
-
-            const camJobsContainer = document.getElementById('dailyCameraJobsList');
-            const pickupHtml = pickups.map(r => `
-                <div class="bg-white rounded-xl p-3 border border-pastel-teal/30 shadow-xs flex items-start justify-between gap-2">
-                    <div class="text-xs space-y-0.5">
+            const pickupHtml = dayPickups.map(r => `
+                <div class="bg-white rounded-xl p-3 border border-pastel-teal/30 shadow-xs flex items-start justify-between gap-2 text-xs">
+                    <div class="space-y-0.5">
                         <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-teal text-white text-[10px] font-bold mb-1">
-                            <i class="fa-solid fa-box-open mr-1"></i> ส่งมอบกล้อง (รับ)
+                            <i class="fa-solid fa-box-open mr-1"></i> คิวส่งมอบกล้อง (รับ)
                         </span>
-                        <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} <span class="font-normal text-pastel-muted">(${escapeHtml(r.color)})</span></p>
-                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-teal mr-1"></i> เวลา: <strong>${r.pickupTime || '-'}</strong> | สถานที่: <strong>${escapeHtml(r.pickupLocation || '-')}</strong></p>
-                        <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ลูกค้า: ${escapeHtml(r.borrowerName)} (${escapeHtml(r.borrowerPhone)})</p>
+                        <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} (${escapeHtml(r.borrowerName)})</p>
+                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-teal mr-1"></i> ${escapeHtml(r.pickupTime || '-')} | ${escapeHtml(r.pickupLocation || '-')}</p>
+                        <p class="text-pastel-muted text-[11px]">โทร: ${escapeHtml(r.borrowerPhone)} (${escapeHtml(r.borrowerSocial || '-')})</p>
                     </div>
                     <button type="button" onclick="openEditRentalJob('${r.id}', 'pickup')" class="px-2 py-1 rounded-lg bg-pastel-tealLight hover:bg-pastel-teal text-pastel-teal hover:text-white text-[10px] font-bold shrink-0">
                         <i class="fa-solid fa-pen"></i> แก้ไข
@@ -2154,15 +2242,15 @@
                 </div>
             `).join('');
 
-            const returnHtml = returns.map(r => `
-                <div class="bg-white rounded-xl p-3 border border-pastel-peach/40 shadow-xs flex items-start justify-between gap-2">
-                    <div class="text-xs space-y-0.5">
+            const returnHtml = dayReturns.map(r => `
+                <div class="bg-white rounded-xl p-3 border border-pastel-peach/40 shadow-xs flex items-start justify-between gap-2 text-xs">
+                    <div class="space-y-0.5">
                         <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-peach text-white text-[10px] font-bold mb-1">
-                            <i class="fa-solid fa-camera-rotate mr-1"></i> รับคืนกล้อง (คืน)
+                            <i class="fa-solid fa-camera-rotate mr-1"></i> คิวรับคืนกล้อง (คืน)
                         </span>
-                        <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} <span class="font-normal text-pastel-muted">(${escapeHtml(r.color)})</span></p>
-                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-peach mr-1"></i> เวลา: <strong>${r.returnTime || '-'}</strong> | สถานที่: <strong>${escapeHtml(r.returnLocation || '-')}</strong></p>
-                        <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ผู้ส่งคืน: ${escapeHtml(r.borrowerName)} (${escapeHtml(r.borrowerPhone)})</p>
+                        <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)} (${escapeHtml(r.borrowerName)})</p>
+                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-peach mr-1"></i> ${escapeHtml(r.returnTime || '-')} | ${escapeHtml(r.returnLocation || '-')}</p>
+                        <p class="text-pastel-muted text-[11px]">โทร: ${escapeHtml(r.borrowerPhone)} (${escapeHtml(r.borrowerSocial || '-')})</p>
                     </div>
                     <button type="button" onclick="openEditRentalJob('${r.id}', 'return')" class="px-2 py-1 rounded-lg bg-pastel-peachLight hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold shrink-0">
                         <i class="fa-solid fa-pen"></i> แก้ไข
@@ -2170,40 +2258,81 @@
                 </div>
             `).join('');
 
-            if (totalCamJobs === 0) {
-                camJobsContainer.innerHTML = `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวรับหรือคืนกล้องในวันนี้</div>`;
-            } else {
-                camJobsContainer.innerHTML = pickupHtml + returnHtml;
+            const camJobCountEl = document.getElementById('dailyCameraJobCount');
+            const camJobsContainer = document.getElementById('dailyCameraJobsList');
+            const totalCamJobs = dayPickups.length + dayReturns.length;
+            if (camJobCountEl) camJobCountEl.textContent = `${totalCamJobs} งาน`;
+            if (camJobsContainer) {
+                camJobsContainer.innerHTML = totalCamJobs === 0
+                    ? `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวรับ-คืนกล้องในวันนี้</div>`
+                    : (pickupHtml + returnHtml);
             }
 
-            // 3. Render Photographer Jobs
+            // 3. Photographer Jobs
             const dayPhotoJobs = photographerBookings.filter(p => p.shootDate === dateStr);
-            document.getElementById('dailyPhotoJobCount').textContent = `${dayPhotoJobs.length} งาน`;
-
             const photoJobsHtml = dayPhotoJobs.map(p => `
-                <div class="bg-white rounded-xl p-3 border border-pastel-peach/35 shadow-xs flex items-start justify-between gap-2 text-xs">
+                <div class="bg-white rounded-xl p-3 border border-pastel-peach/40 shadow-xs flex items-start justify-between gap-2 text-xs">
                     <div class="space-y-0.5">
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-mustard text-pastel-ink text-[10px] font-bold mb-1">
-                            <i class="fa-solid fa-aperture mr-1"></i> คิวถ่ายภาพ: ${escapeHtml(p.packageName)}
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-peach text-white text-[10px] font-bold mb-1">
+                            <i class="fa-solid fa-aperture mr-1"></i> ${escapeHtml(p.eventType || 'คิวงานถ่ายภาพ (ช่างภาพ)')}
                         </span>
-                        <p class="font-bold text-pastel-ink">ประเภทงาน: ${escapeHtml(p.eventType)}</p>
-                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-peach mr-1"></i> เวลา: <strong>${escapeHtml(p.shootTime)}</strong> | สถานที่: <strong>${escapeHtml(p.shootLocation)}</strong></p>
-                        <p class="text-pastel-muted"><i class="fa-solid fa-user mr-1"></i> ลูกค้า: ${escapeHtml(p.customerName)} (${escapeHtml(p.customerPhone)})</p>
+                        <p class="font-bold text-pastel-ink">${escapeHtml(p.packageName)} - ลูกค้า: ${escapeHtml(p.customerName)}</p>
+                        <p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-peach mr-1"></i> ${escapeHtml(p.shootTime || '-')} | ${escapeHtml(p.shootLocation || '-')}</p>
+                        <p class="text-pastel-muted text-[11px]">ติดต่อ: ${escapeHtml(p.customerPhone)} (${escapeHtml(p.customerSocial || '-')})</p>
                     </div>
-                    <button type="button" onclick="openEditPhotoJob('${p.id}')" class="px-2 py-1 rounded-lg bg-pastel-cream hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold shrink-0">
+                    <button type="button" onclick="openEditPhotoJob('${p.id}')" class="px-2 py-1 rounded-lg bg-pastel-peachLight hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold shrink-0">
                         <i class="fa-solid fa-pen"></i> แก้ไข
                     </button>
                 </div>
             `).join('');
 
+            const photoJobCountEl = document.getElementById('dailyPhotoJobCount');
             const photoJobsContainer = document.getElementById('dailyPhotoJobsList');
-            if (dayPhotoJobs.length === 0) {
-                photoJobsContainer.innerHTML = `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวถ่ายภาพในวันนี้</div>`;
-            } else {
-                photoJobsContainer.innerHTML = photoJobsHtml;
+            if (photoJobCountEl) photoJobCountEl.textContent = `${dayPhotoJobs.length} งาน`;
+            if (photoJobsContainer) {
+                photoJobsContainer.innerHTML = dayPhotoJobs.length === 0
+                    ? `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวงานช่างภาพในวันนี้</div>`
+                    : photoJobsHtml;
             }
 
-            // 4. Render Custom Daily Tasks (Editable & Deletable)
+            // 4. Custom Daily Tasks
+            const dayCustomJobs = customJobs.filter(j => j.date === dateStr);
+            const customJobsHtml = dayCustomJobs.map(j => `
+                <div class="bg-white rounded-xl p-3 border border-pastel-mustard/60 shadow-xs flex items-start justify-between gap-2 text-xs">
+                    <div class="space-y-0.5">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-mustard text-pastel-ink text-[10px] font-bold mb-1">
+                            <i class="fa-solid fa-clipboard-list mr-1"></i> ${escapeHtml(j.category || 'งานทั่วไป / เตรียมของ')}
+                        </span>
+                        <p class="font-bold text-pastel-ink">${escapeHtml(j.title)}</p>
+                        ${(j.time || j.location) ? `<p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-mustardDark mr-1"></i> ${escapeHtml(j.time || '-')} ${j.location ? `| ${escapeHtml(j.location)}` : ''}</p>` : ''}
+                        ${j.notes ? `<p class="text-pastel-muted text-[11px]">${escapeHtml(j.notes)}</p>` : ''}
+                    </div>
+                    <div class="flex flex-col gap-1 shrink-0">
+                        <button type="button" onclick="openEditCustomJob('${j.id}')" class="px-2 py-1 rounded-lg bg-pastel-bg hover:bg-pastel-mustard text-pastel-ink text-[10px] font-bold">
+                            <i class="fa-solid fa-pen"></i> แก้ไข
+                        </button>
+                        <button type="button" onclick="deleteCustomJob('${j.id}')" class="px-2 py-1 rounded-lg bg-pastel-peachLight hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold">
+                            <i class="fa-solid fa-trash"></i> ลบ
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const customJobsContainer = document.getElementById('dailyCustomJobsList');
+            if (customJobsContainer) {
+                customJobsContainer.innerHTML = dayCustomJobs.length === 0
+                    ? `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ยังไม่มีงานทั่วไปในวันนี้</div>`
+                    : customJobsHtml;
+            }
+
+            // 5. Popup Combined Editable Job List
+            const popupJobsContainer = document.getElementById('popupAllJobsList');
+            if (popupJobsContainer) {
+                const combinedHtml = pickupHtml + returnHtml + photoJobsHtml + customJobsHtml;
+                popupJobsContainer.innerHTML = combinedHtml || `<div class="bg-pastel-bg rounded-2xl p-6 text-center text-xs text-pastel-muted">ยังไม่มีรายการ Job List ในวันนี้ กดปุ่ม <strong>"+ เพิ่มงานใหม่ในวันนี้"</strong> ด้านบนเพื่อเพิ่มรายการได้เลย</div>`;
+            }
+        }
+
         function selectMasterCalendarDate(dateStr, openPopup = true, mode = 'camera') {
             selectedMasterDateStr = dateStr;
             renderMasterCalendars();
@@ -2221,19 +2350,13 @@
             const availBadge = document.getElementById('popupAvailBadge');
 
             if (mode === 'job') {
-                // Job List calendar: hide camera grid, show only Job List
                 if (camSec) camSec.classList.add('hidden');
                 if (availBadge) availBadge.classList.add('hidden');
-                if (jobSec) {
-                    jobSec.classList.remove('pt-4', 'border-t', 'border-pastel-border');
-                }
+                if (jobSec) jobSec.classList.remove('pt-4', 'border-t', 'border-pastel-border');
             } else {
-                // Camera Availability calendar: show camera grid
                 if (camSec) camSec.classList.remove('hidden');
                 if (availBadge) availBadge.classList.remove('hidden');
-                if (jobSec) {
-                    jobSec.classList.add('pt-4', 'border-t', 'border-pastel-border');
-                }
+                if (jobSec) jobSec.classList.add('pt-4', 'border-t', 'border-pastel-border');
             }
 
             const modal = document.getElementById('dailyDetailPopupModal');
@@ -2243,274 +2366,12 @@
             }
         }
 
-        // =========================================================================
-        // JOB LIST EDITOR (ADD / EDIT / DELETE DAILY TASKS, RENTALS & PHOTO JOBS)
-        // =========================================================================
-        function openJobListEditorModal() {
-            document.getElementById('editJobId').value = '';
-            document.getElementById('editJobSourceType').value = 'custom';
-            document.getElementById('jobEditorModalTitle').textContent = 'เพิ่มรายการใน Job List ประจำวัน';
-            document.getElementById('jobEditorDateSubtitle').textContent = `วันที่เลือก: ${selectedMasterDateStr}`;
-            document.getElementById('jobCategorySelect').disabled = false;
-            document.getElementById('jobCategorySelect').value = 'custom';
-            document.getElementById('jobDateInput').value = selectedMasterDateStr;
-            document.getElementById('jobTitleInput').value = '';
-            document.getElementById('jobTimeInput').value = '';
-            document.getElementById('jobLocationInput').value = '';
-            document.getElementById('jobNotesInput').value = '';
-
-            document.getElementById('jobListEditorModal').classList.remove('hidden');
-            document.getElementById('jobListEditorModal').classList.add('flex');
-        }
-
-        function openEditCustomJob(jobId) {
-            const job = customJobs.find(j => j.id === jobId);
-            if (!job) return;
-            document.getElementById('editJobId').value = job.id;
-            document.getElementById('editJobSourceType').value = 'custom';
-            document.getElementById('jobEditorModalTitle').textContent = 'แก้ไขรายการ Job List';
-            document.getElementById('jobEditorDateSubtitle').textContent = `แก้ไขงานประจำวันที่ ${job.date}`;
-            document.getElementById('jobCategorySelect').value = 'custom';
-            document.getElementById('jobCategorySelect').disabled = true;
-            document.getElementById('jobDateInput').value = job.date;
-            document.getElementById('jobTitleInput').value = job.title;
-            document.getElementById('jobTimeInput').value = job.time || '';
-            document.getElementById('jobLocationInput').value = job.location || '';
-            document.getElementById('jobNotesInput').value = job.notes || '';
-
-            document.getElementById('jobListEditorModal').classList.remove('hidden');
-            document.getElementById('jobListEditorModal').classList.add('flex');
-        }
-
-        function openEditRentalJob(rentalId, mode = 'pickup') {
-            const r = rentals.find(item => item.id === rentalId);
-            if (!r) return;
-            document.getElementById('editJobId').value = r.id;
-            document.getElementById('editJobSourceType').value = mode === 'pickup' ? 'rental-pickup' : 'rental-return';
-            document.getElementById('jobEditorModalTitle').textContent = mode === 'pickup' ? 'แก้ไขคิวส่งมอบกล้อง (รับ)' : 'แก้ไขคิวรับคืนกล้อง (คืน)';
-            document.getElementById('jobEditorDateSubtitle').textContent = `${r.cameraName} - ลูกค้า: ${r.borrowerName}`;
-            document.getElementById('jobCategorySelect').value = 'rental';
-            document.getElementById('jobCategorySelect').disabled = true;
-            document.getElementById('jobDateInput').value = mode === 'pickup' ? r.pickupDate : r.returnDate;
-            document.getElementById('jobTitleInput').value = `${r.cameraName} (${r.borrowerName})`;
-            document.getElementById('jobTimeInput').value = mode === 'pickup' ? (r.pickupTime || '') : (r.returnTime || '');
-            document.getElementById('jobLocationInput').value = mode === 'pickup' ? (r.pickupLocation || '') : (r.returnLocation || '');
-            document.getElementById('jobNotesInput').value = r.borrowerSocial || '';
-
-            document.getElementById('jobListEditorModal').classList.remove('hidden');
-            document.getElementById('jobListEditorModal').classList.add('flex');
-        }
-
-        function openEditPhotoJob(bookingId) {
-            const p = photographerBookings.find(item => item.id === bookingId);
-            if (!p) return;
-            document.getElementById('editJobId').value = p.id;
-            document.getElementById('editJobSourceType').value = 'photo';
-            document.getElementById('jobEditorModalTitle').textContent = 'แก้ไขคิวงานช่างภาพ';
-            document.getElementById('jobEditorDateSubtitle').textContent = `ลูกค้า: ${p.customerName} (${p.customerPhone})`;
-            document.getElementById('jobCategorySelect').value = 'photo';
-            document.getElementById('jobCategorySelect').disabled = true;
-            document.getElementById('jobDateInput').value = p.shootDate;
-            document.getElementById('jobTitleInput').value = p.packageName;
-            document.getElementById('jobTimeInput').value = p.shootTime || '';
-            document.getElementById('jobLocationInput').value = p.shootLocation || '';
-            document.getElementById('jobNotesInput').value = p.notes || '';
-
-            document.getElementById('jobListEditorModal').classList.remove('hidden');
-            document.getElementById('jobListEditorModal').classList.add('flex');
-        }
-
-        function toggleJobEditorFields() {
-            // Optional dynamic placeholder adjustment
-        }
-
-        function closeJobListEditorModal() {
-            document.getElementById('jobListEditorModal').classList.add('hidden');
-            document.getElementById('jobListEditorModal').classList.remove('flex');
-        }
-
-        function handleSaveJobListItem(e) {
-            e.preventDefault();
-            const editId = document.getElementById('editJobId').value;
-            const sourceType = document.getElementById('editJobSourceType').value;
-            const category = document.getElementById('jobCategorySelect').value;
-            const dateVal = document.getElementById('jobDateInput').value;
-            const titleVal = document.getElementById('jobTitleInput').value.trim();
-            const timeVal = document.getElementById('jobTimeInput').value.trim();
-            const locVal = document.getElementById('jobLocationInput').value.trim();
-            const notesVal = document.getElementById('jobNotesInput').value.trim();
-
-            if (sourceType === 'rental-pickup' && editId) {
-                const r = rentals.find(item => item.id === editId);
-                if (r) {
-                    r.pickupDate = dateVal;
-                    r.pickupTime = timeVal;
-                    r.pickupLocation = locVal;
-                    showToast('อัปเดตข้อมูลคิวรับกล้องเรียบร้อย!');
-                }
-            } else if (sourceType === 'rental-return' && editId) {
-                const r = rentals.find(item => item.id === editId);
-                if (r) {
-                    r.returnDate = dateVal;
-                    r.returnTime = timeVal;
-                    r.returnLocation = locVal;
-                    showToast('อัปเดตข้อมูลคิวคืนกล้องเรียบร้อย!');
-                }
-            } else if (sourceType === 'photo' && editId) {
-                const p = photographerBookings.find(item => item.id === editId);
-                if (p) {
-                    p.shootDate = dateVal;
-                    p.packageName = titleVal;
-                    p.shootTime = timeVal;
-                    p.shootLocation = locVal;
-                    p.notes = notesVal;
-                    showToast('อัปเดตคิวงานช่างภาพเรียบร้อย!');
-                }
-            } else if (editId) {
-                const idx = customJobs.findIndex(j => j.id === editId);
-                if (idx !== -1) {
-                    customJobs[idx] = { ...customJobs[idx], date: dateVal, title: titleVal, time: timeVal, location: locVal, notes: notesVal };
-                    showToast('แก้ไขรายการ Job List เรียบร้อย!');
-                }
-            } else {
-                // Adding new item
-                if (category === 'photo') {
-                    photographerBookings.unshift({
-                        id: 'photo-' + Date.now(),
-                        customerName: locVal || 'ลูกค้าจองผ่านปฏิทิน',
-                        customerPhone: '-',
-                        customerSocial: '-',
-                        packageName: titleVal,
-                        eventType: 'ถ่ายภาพ',
-                        shootDate: dateVal,
-                        shootTime: timeVal || 'ตามนัดหมาย',
-                        shootLocation: locVal || '-',
-                        notes: notesVal,
-                        totalPrice: 990,
-                        paymentStatus: 'unpaid',
-                        slipImage: '',
-                        status: 'confirmed'
-                    });
-                    showToast('เพิ่มคิวช่างภาพใน Job List เรียบร้อย!');
-                } else {
-                    customJobs.unshift({
-                        id: 'job-' + Date.now(),
-                        date: dateVal,
-                        title: titleVal,
-                        time: timeVal,
-                        location: locVal,
-                        notes: notesVal
-                    });
-                    showToast('เพิ่มรายการใน Job List เรียบร้อย!');
-                }
+        function closeDailyDetailPopup() {
+            const modal = document.getElementById('dailyDetailPopupModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
-
-            selectedMasterDateStr = dateVal;
-            saveData(true);
-            renderAll();
-            closeJobListEditorModal();
-        }
-
-        function deleteCustomJob(jobId) {
-            customJobs = customJobs.filter(j => j.id !== jobId);
-            saveData(true);
-            renderAll();
-            showToast('ลบรายการออกจาก Job List แล้ว', 'info');
-        }
-
-        function openRentModalWithDate(cameraId, pickupDateStr) {
-            openRentModal(cameraId);
-            const pickupInput = document.getElementById('pickupDate');
-            const returnInput = document.getElementById('returnDate');
-            if (pickupInput && returnInput && pickupDateStr) {
-                pickupInput.value = pickupDateStr;
-                const nextDay = new Date(pickupDateStr);
-                nextDay.setDate(nextDay.getDate() + 1);
-                returnInput.value = formatDateISO(nextDay);
-                calculateRentalDaysAndPrice();
-            }
-        }
-
-        // =========================================================================
-        // CATALOG RENDERING
-        // =========================================================================
-        function renderCatalog() {
-            const grid = document.getElementById('cameraGrid');
-            const emptyState = document.getElementById('emptyCatalogState');
-            if (!grid) return;
-
-            const search = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
-            const statusFilter = document.getElementById('statusFilter')?.value || 'all';
-
-            const availableCount = cameras.filter(c => c.status === 'available').length;
-            const heroCountEl = document.getElementById('heroAvailableCount');
-            if (heroCountEl) heroCountEl.textContent = availableCount;
-
-            const filtered = cameras.filter(cam => {
-                const matchText = `${cam.brand} ${cam.model} ${cam.color} ${cam.serial} ${cam.details || ''}`.toLowerCase().includes(search);
-                const matchStatus = statusFilter === 'all' || cam.status === statusFilter;
-                return matchText && matchStatus;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            grid.innerHTML = filtered.map(cam => {
-                const isAvail = cam.status === 'available';
-                const isContainImg = (cam.image && cam.image.startsWith('data:image/svg')) || (cam.image && cam.image.includes('canonixy.jpg'));
-
-                return `
-                    <div class="camera-card rounded-3xl p-5 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isAvail ? 'bg-pastel-tealLight text-pastel-teal' : 'bg-pastel-peachLight text-pastel-peach'}">
-                                    <span class="w-2 h-2 rounded-full ${isAvail ? 'bg-pastel-teal' : 'bg-pastel-peach'}"></span>
-                                    ${isAvail ? 'ว่างพร้อมเช่า' : 'กำลังถูกยืม'}
-                                </span>
-                                <span class="px-2.5 py-1 rounded-lg bg-pastel-bg border border-pastel-border text-[11px] font-bold text-pastel-ink">
-                                    สี: ${escapeHtml(cam.color)}
-                                </span>
-                            </div>
-
-                            <div class="relative h-48 bg-pastel-cream/70 rounded-2xl overflow-hidden flex items-center justify-center mb-4 border border-pastel-border/50">
-                                <img src="${cam.image || GITHUB_CANON_IXY_URL}"
-                                     onerror="this.src=PINK_CANON_IXY_FALLBACK"
-                                     alt="${escapeHtml(cam.model)}"
-                                     class="w-full h-full ${isContainImg ? 'object-contain p-3' : 'object-cover'}">
-                            </div>
-
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-pastel-peach uppercase tracking-wider">${escapeHtml(cam.brand)}</span>
-                                <span class="text-[11px] font-mono text-pastel-muted">${escapeHtml(cam.serial)}</span>
-                            </div>
-                            <h3 class="text-lg font-bold text-pastel-ink mt-0.5">${escapeHtml(cam.model)}</h3>
-                            <p class="text-xs text-pastel-muted mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(cam.details || 'อุปกรณ์พร้อมใช้งาน ตรวจเช็กสภาพเรียบร้อย')}</p>
-
-                            <button type="button" onclick="openAvailabilityCalendar('${cam.id}')"
-                                    class="mt-3.5 w-full py-2 rounded-xl bg-pastel-tealLight/70 hover:bg-pastel-teal text-pastel-teal hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
-                                <i class="fa-regular fa-calendar-days"></i> เช็กคิวว่าง (ดูปฏิทินรายวัน)
-                            </button>
-                        </div>
-
-                        <div class="mt-4 pt-3.5 border-t border-pastel-border flex items-center justify-between">
-                            <div>
-                                <span class="text-[11px] text-pastel-muted block">ค่าเช่าเริ่มต้น</span>
-                                <span class="text-xl font-black text-pastel-teal">฿${Number(cam.price).toLocaleString()}</span>
-                                <span class="text-xs text-pastel-muted">/วัน</span>
-                            </div>
-                            <button type="button" onclick="openRentModal('${cam.id}')"
-                                    class="px-5 py-2.5 rounded-xl btn-pastel-mustard text-xs sm:text-sm font-bold flex items-center gap-1.5">
-                                <span>จองเช่ากล้อง</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
 
         // =========================================================================
@@ -2530,7 +2391,7 @@
                 openRentModal(cam.id);
             };
 
-            renderAvailabilityCalendarGrid();
+            renderSingleCameraCalendar();
             document.getElementById('availabilityCalendarModal').classList.remove('hidden');
             document.getElementById('availabilityCalendarModal').classList.add('flex');
         }
@@ -2545,78 +2406,58 @@
             document.getElementById('availabilityCalendarModal').classList.remove('flex');
         }
 
-        function changeCalendarMonth(delta) {
-            calendarViewDate.setMonth(calendarViewDate.getMonth() + delta);
-            renderAvailabilityCalendarGrid();
+        function changeCalendarMonth(offset) {
+            calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + offset, 1);
+            renderSingleCameraCalendar();
         }
 
-        function renderAvailabilityCalendarGrid() {
-            const grid = document.getElementById('calendarDaysGrid');
-            const bookedList = document.getElementById('calBookedList');
-            if (!grid || !currentCalendarCameraId) return;
-
+        function renderSingleCameraCalendar() {
             const year = calendarViewDate.getFullYear();
             const month = calendarViewDate.getMonth();
-            const thaiMonths = [
-                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-            ];
+            const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
             document.getElementById('calMonthYearLabel').textContent = `${thaiMonths[month]} ${year + 543}`;
 
             const firstDay = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const camRentals = rentals.filter(r => r.cameraId === currentCalendarCameraId && r.status === 'active');
-
+            const grid = document.getElementById('calendarDaysGrid');
             let html = '';
+
             for (let i = 0; i < firstDay; i++) {
-                html += `<div class="h-10 rounded-xl bg-pastel-bg/40"></div>`;
+                html += `<div class="py-2"></div>`;
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const isBooked = camRentals.some(r => dateStr >= r.pickupDate && dateStr <= r.returnDate);
-
-                if (isBooked) {
-                    html += `<div class="h-10 rounded-xl bg-pastel-peach text-white font-bold text-xs flex flex-col items-center justify-center shadow-xs" title="ติดคิวจองแล้ว">
-                        <span>${day}</span>
-                        <span class="text-[8px] leading-none">ติดคิว</span>
-                    </div>`;
-                } else {
-                    html += `<button type="button" onclick="closeAvailabilityCalendar(); openRentModalWithDate('${currentCalendarCameraId}', '${dateStr}')"
-                        class="h-10 rounded-xl bg-pastel-tealLight/70 hover:bg-pastel-teal text-pastel-teal hover:text-white border border-pastel-teal/30 font-bold text-xs flex flex-col items-center justify-center transition-colors" title="คลิกเพื่อจองวันที่ ${day}">
-                        <span>${day}</span>
-                        <span class="text-[8px] leading-none">ว่าง</span>
-                    </button>`;
-                }
+                const booked = isCameraBookedOnDate(currentCalendarCameraId, dateStr);
+                html += `
+                    <button type="button" ${!booked ? `onclick="closeAvailabilityCalendar(); openRentModal('${currentCalendarCameraId}', '${dateStr}')"` : ''}
+                            class="py-2 rounded-xl text-xs font-bold transition-all ${booked
+                                ? 'bg-pastel-peach text-white cursor-not-allowed'
+                                : 'bg-pastel-tealLight text-pastel-teal hover:bg-pastel-teal hover:text-white border border-pastel-teal/30'}">
+                        ${day}
+                    </button>
+                `;
             }
             grid.innerHTML = html;
 
-            if (camRentals.length === 0) {
-                bookedList.innerHTML = `<p class="text-pastel-teal font-semibold text-center">ยังไม่มีคิวจองล่วงหน้าสำหรับกล้องรุ่นนี้ (ว่างทุกวัน)</p>`;
-            } else {
-                bookedList.innerHTML = camRentals.map(r => `
-                    <div class="flex items-center justify-between bg-pastel-peachLight/60 px-3 py-1.5 rounded-lg text-pastel-ink">
-                        <span><i class="fa-solid fa-calendar-xmark text-pastel-peach mr-1"></i> ติดคิว: <strong>${r.pickupDate}</strong> ถึง <strong>${r.returnDate}</strong></span>
-                        <span class="text-[11px] text-pastel-muted">${escapeHtml(r.borrowerName)}</span>
-                    </div>
-                `).join('');
-            }
+            const camRentals = rentals.filter(r => r.cameraId === currentCalendarCameraId && r.status === 'active');
+            const listEl = document.getElementById('calBookedList');
+            listEl.innerHTML = camRentals.length === 0
+                ? `<p class="text-pastel-muted text-center">ยังไม่มีคิวจองล่วงหน้าสำหรับกล้องรุ่นนี้</p>`
+                : camRentals.map(r => `<div class="px-3 py-1.5 rounded-lg bg-pastel-peachLight/60 text-pastel-ink font-semibold">ติดคิว: ${r.pickupDate} ถึง ${r.returnDate} (${escapeHtml(r.borrowerName)})</div>`).join('');
         }
 
         // =========================================================================
-        // RENT CAMERA MODAL & BOOKING SUBMISSION
+        // RENT CAMERA MODAL & SLIP UPLOAD
         // =========================================================================
-        function openRentModal(cameraId) {
+        function openRentModal(cameraId, prefillPickupDate = '') {
             const cam = cameras.find(c => c.id === cameraId);
             if (!cam) return;
 
             document.getElementById('rentForm').reset();
-            document.getElementById('rentCameraId').value = cam.id;
-            document.getElementById('rentSlipBase64').value = '';
-            document.getElementById('slipUploadPrompt').classList.remove('hidden');
-            document.getElementById('slipPreviewContainer').classList.add('hidden');
-            document.getElementById('slipPreviewContainer').classList.remove('flex');
+            removeSelectedSlip();
 
+            document.getElementById('rentCameraId').value = cam.id;
             document.getElementById('rentModalImg').src = cam.image || GITHUB_CANON_IXY_URL;
             document.getElementById('rentModalBrand').textContent = cam.brand;
             document.getElementById('rentModalModel').textContent = cam.model;
@@ -2624,13 +2465,15 @@
             document.getElementById('rentModalSerial').textContent = cam.serial;
             document.getElementById('rentModalPrice').textContent = Number(cam.price).toLocaleString();
 
-            const today = new Date();
-            const tomorrow = new Date(today);
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            document.getElementById('pickupDate').value = formatDateISO(today);
-            document.getElementById('returnDate').value = formatDateISO(tomorrow);
+            const startStr = prefillPickupDate || formatDateISO(new Date());
+            const nextDay = new Date(startStr);
+            nextDay.setDate(nextDay.getDate() + 1);
+            const endStr = formatDateISO(nextDay);
 
+            document.getElementById('pickupDate').value = startStr;
+            document.getElementById('returnDate').value = endStr;
             calculateRentalDaysAndPrice();
+
             document.getElementById('rentModal').classList.remove('hidden');
             document.getElementById('rentModal').classList.add('flex');
         }
@@ -2643,49 +2486,42 @@
         function calculateRentalDaysAndPrice() {
             const camId = document.getElementById('rentCameraId').value;
             const cam = cameras.find(c => c.id === camId);
-            const pickupVal = document.getElementById('pickupDate').value;
-            const returnVal = document.getElementById('returnDate').value;
+            const rate = cam ? Number(cam.price) : 350;
 
-            let days = 1;
-            if (pickupVal && returnVal) {
-                const start = new Date(pickupVal);
-                const end = new Date(returnVal);
-                const diffTime = end - start;
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                days = diffDays > 0 ? diffDays : 1;
-            }
+            const pVal = document.getElementById('pickupDate').value;
+            const rVal = document.getElementById('returnDate').value;
+            if (!pVal || !rVal) return;
 
-            document.getElementById('calcDays').textContent = days;
-            if (cam) {
-                document.getElementById('manualTotalPrice').value = days * Number(cam.price);
-            }
+            const d1 = new Date(pVal);
+            const d2 = new Date(rVal);
+            const diffDays = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+
+            document.getElementById('calcDays').textContent = diffDays;
+            document.getElementById('manualTotalPrice').value = diffDays * rate;
 
             // Check date overlap
-            const overlapAlert = document.getElementById('dateOverlapAlert');
-            if (camId && pickupVal && returnVal) {
-                const hasOverlap = rentals.some(r =>
-                    r.cameraId === camId &&
-                    r.status === 'active' &&
-                    pickupVal <= r.returnDate &&
-                    returnVal >= r.pickupDate
-                );
-                if (hasOverlap) {
-                    overlapAlert.classList.remove('hidden');
-                } else {
-                    overlapAlert.classList.add('hidden');
-                }
+            const hasOverlap = rentals.some(r =>
+                r.cameraId === camId &&
+                r.status === 'active' &&
+                r.pickupDate <= rVal &&
+                r.returnDate >= pVal
+            );
+            const alertBox = document.getElementById('dateOverlapAlert');
+            if (alertBox) {
+                if (hasOverlap) alertBox.classList.remove('hidden');
+                else alertBox.classList.add('hidden');
             }
         }
 
         function handlePaymentStatusChange() {
-            // Optional hook when switching paid/unpaid radio buttons
+            // Keeps radio state synced
         }
 
         async function handleSlipUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             try {
-                const compressed = await compressImageToDataURL(file, 600, 0.7);
+                const compressed = await compressImageToDataURL(file, 450, 0.7);
                 document.getElementById('rentSlipBase64').value = compressed;
                 document.getElementById('rentSlipPreviewImg').src = compressed;
                 document.getElementById('rentSlipFileName').textContent = file.name;
@@ -2695,9 +2531,8 @@
 
                 const paidRadio = document.querySelector('input[name="paymentStatus"][value="paid"]');
                 if (paidRadio) paidRadio.checked = true;
-                showToast('แนบสลิปเรียบร้อย และตั้งสถานะเป็น "จ่ายแล้ว"');
             } catch (err) {
-                showToast('ไม่สามารถประมวลผลรูปสลิปได้', 'error');
+                showToast('ไม่สามารถอ่านไฟล์สลิปได้', 'error');
             }
         }
 
@@ -2813,26 +2648,27 @@
 
         function openPhotoPackagesEditor() {
             const list = document.getElementById('photoPackageEditorList');
+            if (!list) return;
             list.innerHTML = photoPackages.map((pkg, idx) => `
-            // 4. Render Custom Daily Tasks (Editable & Deletable)
-            const dayCustomJobs = customJobs.filter(j => j.date === dateStr);
-            const customJobsHtml = dayCustomJobs.map(j => `
-                <div class="bg-white rounded-xl p-3 border border-pastel-mustard/60 shadow-xs flex items-start justify-between gap-2 text-xs">
-                    <div class="space-y-0.5">
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-pastel-mustard text-pastel-ink text-[10px] font-bold mb-1">
-                            <i class="fa-solid fa-clipboard-list mr-1"></i> ${escapeHtml(j.category || 'งานทั่วไป / เตรียมของ')}
-                        </span>
-                        <p class="font-bold text-pastel-ink">${escapeHtml(j.title)}</p>
-                        ${(j.time || j.location) ? `<p class="text-pastel-ink"><i class="fa-regular fa-clock text-pastel-mustardDark mr-1"></i> ${escapeHtml(j.time || '-')} ${j.location ? `| ${escapeHtml(j.location)}` : ''}</p>` : ''}
-                        ${j.notes ? `<p class="text-pastel-muted text-[11px]">${escapeHtml(j.notes)}</p>` : ''}
+                <div class="bg-pastel-bg border border-pastel-border rounded-2xl p-4 space-y-3">
+                    <p class="text-xs font-bold text-pastel-peach">แพ็กเกจที่ ${idx + 1}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ป้ายกำกับ</label>
+                            <input type="text" id="editPkgBadge_${idx}" value="${escapeHtml(pkg.badge)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ชื่องาน / แพ็กเกจ</label>
+                            <input type="text" id="editPkgTitle_${idx}" value="${escapeHtml(pkg.title)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ค่าจ้าง (บาท)</label>
+                            <input type="number" id="editPkgPrice_${idx}" value="${pkg.price}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold text-pastel-teal">
+                        </div>
                     </div>
-                    <div class="flex flex-col gap-1 shrink-0">
-                        <button type="button" onclick="openEditCustomJob('${j.id}')" class="px-2 py-1 rounded-lg bg-pastel-bg hover:bg-pastel-mustard text-pastel-ink text-[10px] font-bold">
-                            <i class="fa-solid fa-pen"></i> แก้ไข
-                        </button>
-                        <button type="button" onclick="deleteCustomJob('${j.id}')" class="px-2 py-1 rounded-lg bg-pastel-peachLight hover:bg-pastel-peach text-pastel-ink hover:text-white text-[10px] font-bold">
-                            <i class="fa-solid fa-trash"></i> ลบ
-                        </button>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pastel-ink mb-1">รายละเอียดแพ็กเกจ</label>
+                        <input type="text" id="editPkgDesc_${idx}" value="${escapeHtml(pkg.description)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
                     </div>
                 </div>
             `).join('');
@@ -2850,22 +2686,22 @@
             e.preventDefault();
             photoPackages = photoPackages.map((pkg, idx) => ({
                 ...pkg,
-                badge: document.getElementById(`editPkgBadge_${idx}`).value.trim(),
-                title: document.getElementById(`editPkgTitle_${idx}`).value.trim(),
+                badge: document.getElementById(`editPkgBadge_${idx}`).value.trim() || pkg.badge,
+                title: document.getElementById(`editPkgTitle_${idx}`).value.trim() || pkg.title,
                 price: Number(document.getElementById(`editPkgPrice_${idx}`).value) || 0,
-                description: document.getElementById(`editPkgDesc_${idx}`).value.trim()
+                description: document.getElementById(`editPkgDesc_${idx}`).value.trim() || pkg.description
             }));
             saveData(false);
             renderPhotoPackages();
             closePhotoPackagesEditor();
-            showToast('บันทึกชื่องานและค่าจ้างช่างภาพเรียบร้อยแล้ว!');
+            showToast('บันทึกการตั้งค่าชื่องานและค่าจ้างช่างภาพเรียบร้อย!');
         }
 
         async function handlePhotoSlipUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             try {
-                const compressed = await compressImageToDataURL(file, 600, 0.7);
+                const compressed = await compressImageToDataURL(file, 450, 0.7);
                 document.getElementById('photoSlipBase64').value = compressed;
                 document.getElementById('photoSlipPreviewImg').src = compressed;
                 document.getElementById('photoSlipFileName').textContent = file.name;
@@ -2875,18 +2711,49 @@
 
                 const paidRadio = document.querySelector('input[name="photoPaymentStatus"][value="paid"]');
                 if (paidRadio) paidRadio.checked = true;
-                showToast('แนบสลิปจองช่างภาพเรียบร้อย');
             } catch (err) {
-                showToast('ไม่สามารถอัปโหลดรูปสลิปได้', 'error');
+                showToast('ไม่สามารถอ่านไฟล์สลิปได้', 'error');
             }
         }
 
         function removePhotoSlip() {
             document.getElementById('photoSlipBase64').value = '';
-            document.getElementById('photoSlipFileInput').value = '';
+            const inp = document.getElementById('photoSlipFileInput');
+            if (inp) inp.value = '';
             document.getElementById('photoSlipPrompt').classList.remove('hidden');
             document.getElementById('photoSlipPreviewBox').classList.add('hidden');
             document.getElementById('photoSlipPreviewBox').classList.remove('flex');
+        }
+
+        function openPhotoPackagesEditor() {
+            const list = document.getElementById('photoPackageEditorList');
+            if (!list) return;
+            list.innerHTML = photoPackages.map((pkg, idx) => `
+                <div class="bg-pastel-bg border border-pastel-border rounded-2xl p-4 space-y-3">
+                    <p class="text-xs font-bold text-pastel-peach">แพ็กเกจที่ ${idx + 1}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ป้ายกำกับ</label>
+                            <input type="text" id="editPkgBadge_${idx}" value="${escapeHtml(pkg.badge)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ชื่องาน / แพ็กเกจ</label>
+                            <input type="text" id="editPkgTitle_${idx}" value="${escapeHtml(pkg.title)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ค่าจ้าง (บาท)</label>
+                            <input type="number" id="editPkgPrice_${idx}" value="${pkg.price}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold text-pastel-teal">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pastel-ink mb-1">รายละเอียดแพ็กเกจ</label>
+                        <input type="text" id="editPkgDesc_${idx}" value="${escapeHtml(pkg.description)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('photoPackagesEditorModal').classList.remove('hidden');
+            document.getElementById('photoPackagesEditorModal').classList.add('flex');
         }
 
         function handlePhotographerBooking(e) {
@@ -3077,6 +2944,12 @@
             renderAll();
             closeJobListEditorModal();
         }
+
+        function deleteCustomJob(jobId) {
+            customJobs = customJobs.filter(j => j.id !== jobId);
+            saveData(true);
+            renderAll();
+            showToast('ลบรายการออกจาก Job List แล้ว', 'info');
         }
 
         function renderDashboard() {
