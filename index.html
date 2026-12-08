@@ -16,6 +16,34 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
+        const GITHUB_CANON_IXY_URL = 'https://raw.githubusercontent.com/lamphundigi-pixel/lamphundigi.rental/main/canonixy.jpg';
+        const PINK_CANON_IXY_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+                <defs>
+                    <linearGradient id="pinkBody" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#F7C5CE"/>
+                        <stop offset="50%" stop-color="#E598A8"/>
+                        <stop offset="100%" stop-color="#C87285"/>
+                    </linearGradient>
+                    <linearGradient id="lensRing" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FCE4E8"/>
+                        <stop offset="50%" stop-color="#D998A6"/>
+                        <stop offset="100%" stop-color="#F8D2DA"/>
+                    </linearGradient>
+                </defs>
+                <rect x="45" y="55" width="310" height="175" rx="22" fill="url(#pinkBody)" stroke="#B56576" stroke-width="3"/>
+                <rect x="85" y="45" width="48" height="12" rx="5" fill="#3A4A48"/>
+                <rect x="275" y="72" width="58" height="22" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                <circle cx="178" cy="84" r="7" fill="#3A4A48"/>
+                <text x="108" y="168" font-family="Arial, sans-serif" font-weight="bold" font-size="24" fill="#FFFFFF" transform="rotate(-90 108 168)">Canon</text>
+                <text x="136" y="162" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#B56576" transform="rotate(-90 136 162)">IXY</text>
+                <circle cx="242" cy="145" r="72" fill="url(#lensRing)" stroke="#B56576" stroke-width="3"/>
+                <circle cx="242" cy="145" r="56" fill="#F6D5DC" stroke="#C87285" stroke-width="2"/>
+                <circle cx="242" cy="145" r="38" fill="#E9A8B6" stroke="#B56576" stroke-width="2"/>
+                <rect x="224" y="129" width="36" height="32" rx="6" fill="#4A3B40"/>
+            </svg>
+        `);
+
         tailwind.config = {
             theme: {
                 extend: {
@@ -178,6 +206,14 @@
                             class="flex items-center gap-2 px-4 py-2 rounded-full bg-pastel-cream hover:bg-pastel-peachLight border border-pastel-peach/40 text-pastel-ink text-xs sm:text-sm font-semibold transition-all">
                         <i class="fa-solid fa-user-shield text-pastel-teal"></i>
                         <span>เข้าสู่ระบบ Admin</span>
+                    </button>
+
+                    <!-- Quick Refresh Button for iPad / Mobile Sync -->
+                    <button onclick="fetchFromGoogleSheet(false)" id="quickSyncBtn"
+                            class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-pastel-bg hover:bg-pastel-tealLight border border-pastel-border text-pastel-teal text-xs font-bold transition-all"
+                            title="ดึงข้อมูลล่าสุดจาก Google Sheet">
+                        <i id="quickSyncIcon" class="fa-solid fa-arrows-rotate"></i>
+                        <span class="hidden md:inline">รีเฟรช</span>
                     </button>
 
                     <!-- Admin Mode: Show Google Sheet Sync & Logout -->
@@ -709,7 +745,7 @@
             <div class="bg-white border border-pastel-border rounded-3xl p-5 sm:p-7 shadow-xs mb-8">
                 <h3 class="text-lg font-bold text-pastel-ink mb-4 flex items-center gap-2">
                     <span class="w-2.5 h-6 bg-pastel-peach rounded-full"></span>
-                    รายการกล้องที่กำลังถูกเช่า (รอรับคืน)
+                    รายการคิวเช่ากล้อง (รอส่งกล้อง / กำลังเช่า)
                 </h3>
                 <div id="activeRentalsList" class="space-y-3">
                     <!-- Active rental cards injected by JS -->
@@ -1331,6 +1367,19 @@
                     </div>
                 </div>
 
+                <!-- 8. Initial Rental Status (1. รอส่งกล้อง / 2. กำลังเช่า / 3. คืนแล้ว) -->
+                <div class="bg-pastel-cream/70 border border-pastel-peach/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-pastel-ink flex items-center gap-1.5">
+                        <i class="fa-solid fa-truck-fast text-pastel-peach"></i>
+                        สถานะการเช่ากล้อง <span class="text-pastel-peach">*</span>
+                    </label>
+                    <select id="rentalInitialStatus" class="px-3.5 py-2 bg-white border border-pastel-border rounded-xl text-xs sm:text-sm font-bold text-pastel-ink focus:outline-none focus:border-pastel-teal">
+                        <option value="pending_delivery" selected>1. รอส่งกล้อง</option>
+                        <option value="active">2. กำลังเช่า</option>
+                        <option value="returned">3. คืนแล้ว</option>
+                    </select>
+                </div>
+
                 <button type="submit" class="w-full py-3.5 rounded-xl btn-pastel-mustard font-bold text-sm uppercase tracking-wider">
                     ยืนยันการเช่ากล้อง
                 </button>
@@ -1543,34 +1592,6 @@
             { cam: 'lpd_cameras_v1', rent: 'lpd_rentals_v1' }
         ];
 
-        const GITHUB_CANON_IXY_URL = 'https://raw.githubusercontent.com/lamphundigi-pixel/lamphundigi.rental/main/canonixy.jpg';
-        const PINK_CANON_IXY_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(`
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
-                <defs>
-                    <linearGradient id="pinkBody" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#F7C5CE"/>
-                        <stop offset="50%" stop-color="#E598A8"/>
-                        <stop offset="100%" stop-color="#C87285"/>
-                    </linearGradient>
-                    <linearGradient id="lensRing" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#FCE4E8"/>
-                        <stop offset="50%" stop-color="#D998A6"/>
-                        <stop offset="100%" stop-color="#F8D2DA"/>
-                    </linearGradient>
-                </defs>
-                <rect x="45" y="55" width="310" height="175" rx="22" fill="url(#pinkBody)" stroke="#B56576" stroke-width="3"/>
-                <rect x="85" y="45" width="48" height="12" rx="5" fill="#3A4A48"/>
-                <rect x="275" y="72" width="58" height="22" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
-                <circle cx="178" cy="84" r="7" fill="#3A4A48"/>
-                <text x="108" y="168" font-family="Arial, sans-serif" font-weight="bold" font-size="24" fill="#FFFFFF" transform="rotate(-90 108 168)">Canon</text>
-                <text x="136" y="162" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#B56576" transform="rotate(-90 136 162)">IXY</text>
-                <circle cx="242" cy="145" r="72" fill="url(#lensRing)" stroke="#B56576" stroke-width="3"/>
-                <circle cx="242" cy="145" r="56" fill="#F6D5DC" stroke="#C87285" stroke-width="2"/>
-                <circle cx="242" cy="145" r="38" fill="#E9A8B6" stroke="#B56576" stroke-width="2"/>
-                <rect x="224" y="129" width="36" height="32" rx="6" fill="#4A3B40"/>
-            </svg>
-        `);
-
         const defaultCameras = [
             {
                 id: 'cam-101',
@@ -1711,6 +1732,13 @@
             document.getElementById('appsScriptUrlInput').value = savedScriptUrl;
 
             fetchFromGoogleSheet(true);
+
+            // Auto-refresh when returning to the tab on iPad / Mobile Safari
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    fetchFromGoogleSheet(true);
+                }
+            });
         });
 
         function loadData() {
@@ -1792,7 +1820,7 @@
         }
 
         function updateBadges() {
-            const activeCount = rentals.filter(r => r.status === 'active').length;
+            const activeCount = rentals.filter(r => r.status === 'active' || r.status === 'pending_delivery').length;
             const badge = document.getElementById('activeRentalsBadge');
             if (badge) {
                 badge.textContent = activeCount;
@@ -1980,10 +2008,14 @@
         // =========================================================================
         // CATALOG RENDERING & AVAILABILITY CHECK
         // =========================================================================
+        function isOngoingRental(r) {
+            return r.status === 'active' || r.status === 'pending_delivery';
+        }
+
         function isCameraBookedOnDate(cameraId, dateStr) {
             return rentals.some(r =>
                 r.cameraId === cameraId &&
-                r.status === 'active' &&
+                isOngoingRental(r) &&
                 r.pickupDate <= dateStr &&
                 r.returnDate >= dateStr
             );
@@ -2144,8 +2176,8 @@
                 `;
 
                 // Job List counts for dateStr
-                const pickupCount = rentals.filter(r => r.pickupDate === dateStr && r.status === 'active').length;
-                const returnCount = rentals.filter(r => r.returnDate === dateStr && r.status === 'active').length;
+                const pickupCount = rentals.filter(r => r.pickupDate === dateStr && isOngoingRental(r)).length;
+                const returnCount = rentals.filter(r => r.returnDate === dateStr && isOngoingRental(r)).length;
                 const photoCount = photographerBookings.filter(p => p.shootDate === dateStr).length;
                 const customCount = customJobs.filter(j => j.date === dateStr).length;
                 const hasJobs = (pickupCount + returnCount + photoCount + customCount) > 0;
@@ -2223,8 +2255,8 @@
             if (popupCamGrid) popupCamGrid.innerHTML = camCardsHtml;
 
             // 2. Camera Pickup & Return Jobs
-            const dayPickups = rentals.filter(r => r.pickupDate === dateStr && r.status === 'active');
-            const dayReturns = rentals.filter(r => r.returnDate === dateStr && r.status === 'active');
+            const dayPickups = rentals.filter(r => r.pickupDate === dateStr && isOngoingRental(r));
+            const dayReturns = rentals.filter(r => r.returnDate === dateStr && isOngoingRental(r));
 
             const pickupHtml = dayPickups.map(r => `
                 <div class="bg-white rounded-xl p-3 border border-pastel-teal/30 shadow-xs flex items-start justify-between gap-2 text-xs">
@@ -2265,7 +2297,7 @@
             if (camJobsContainer) {
                 camJobsContainer.innerHTML = totalCamJobs === 0
                     ? `<div class="bg-white/80 rounded-xl p-4 text-center text-xs text-pastel-muted">ไม่มีคิวรับ-คืนกล้องในวันนี้</div>`
-                    : (pickupHtml + returnHtml);
+                    : pickupHtml + returnHtml;
             }
 
             // 3. Photographer Jobs
@@ -2472,6 +2504,11 @@
 
             document.getElementById('pickupDate').value = startStr;
             document.getElementById('returnDate').value = endStr;
+            const todayStr = formatDateISO(new Date());
+            const statusSelect = document.getElementById('rentalInitialStatus');
+            if (statusSelect) {
+                statusSelect.value = startStr > todayStr ? 'pending_delivery' : 'active';
+            }
             calculateRentalDaysAndPrice();
 
             document.getElementById('rentModal').classList.remove('hidden');
@@ -2502,7 +2539,7 @@
             // Check date overlap
             const hasOverlap = rentals.some(r =>
                 r.cameraId === camId &&
-                r.status === 'active' &&
+                isOngoingRental(r) &&
                 r.pickupDate <= rVal &&
                 r.returnDate >= pVal
             );
@@ -2563,6 +2600,7 @@
             const totalPrice = Number(document.getElementById('manualTotalPrice').value) || 0;
             const paymentStatus = document.querySelector('input[name="paymentStatus"]:checked')?.value || 'unpaid';
             const slipImage = document.getElementById('rentSlipBase64').value || '';
+            const initialStatus = document.getElementById('rentalInitialStatus')?.value || 'pending_delivery';
 
             const newRental = {
                 id: 'rent-' + Date.now(),
@@ -2584,14 +2622,14 @@
                 totalPrice,
                 paymentStatus,
                 slipImage,
-                status: 'active',
-                actualReturnedDate: ''
+                status: initialStatus,
+                actualReturnedDate: initialStatus === 'returned' ? formatDateISO(new Date()) : ''
             };
 
             rentals.unshift(newRental);
 
             const todayStr = formatDateISO(new Date());
-            if (pickupDate <= todayStr && returnDate >= todayStr) {
+            if (initialStatus === 'active' || (initialStatus === 'pending_delivery' && pickupDate <= todayStr && returnDate >= todayStr)) {
                 cam.status = 'rented';
                 cam.borrower = borrowerName;
             }
@@ -2723,37 +2761,6 @@
             document.getElementById('photoSlipPrompt').classList.remove('hidden');
             document.getElementById('photoSlipPreviewBox').classList.add('hidden');
             document.getElementById('photoSlipPreviewBox').classList.remove('flex');
-        }
-
-        function openPhotoPackagesEditor() {
-            const list = document.getElementById('photoPackageEditorList');
-            if (!list) return;
-            list.innerHTML = photoPackages.map((pkg, idx) => `
-                <div class="bg-pastel-bg border border-pastel-border rounded-2xl p-4 space-y-3">
-                    <p class="text-xs font-bold text-pastel-peach">แพ็กเกจที่ ${idx + 1}</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ป้ายกำกับ</label>
-                            <input type="text" id="editPkgBadge_${idx}" value="${escapeHtml(pkg.badge)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ชื่องาน / แพ็กเกจ</label>
-                            <input type="text" id="editPkgTitle_${idx}" value="${escapeHtml(pkg.title)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ค่าจ้าง (บาท)</label>
-                            <input type="number" id="editPkgPrice_${idx}" value="${pkg.price}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold text-pastel-teal">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-pastel-ink mb-1">รายละเอียดแพ็กเกจ</label>
-                        <input type="text" id="editPkgDesc_${idx}" value="${escapeHtml(pkg.description)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
-                    </div>
-                </div>
-            `).join('');
-
-            document.getElementById('photoPackagesEditorModal').classList.remove('hidden');
-            document.getElementById('photoPackagesEditorModal').classList.add('flex');
         }
 
         function handlePhotographerBooking(e) {
@@ -2953,11 +2960,11 @@
         }
 
         function renderDashboard() {
-            const activeRentals = rentals.filter(r => r.status === 'active');
+            const ongoingRentals = rentals.filter(r => isOngoingRental(r));
             const completedRentals = rentals.filter(r => r.status === 'returned');
 
             const completedRev = completedRentals.reduce((sum, r) => sum + Number(r.totalPrice || 0), 0);
-            const activeRev = activeRentals.reduce((sum, r) => sum + Number(r.totalPrice || 0), 0);
+            const activeRev = ongoingRentals.reduce((sum, r) => sum + Number(r.totalPrice || 0), 0);
             const totalCamRev = completedRev + activeRev;
             const photoRev = photographerBookings.reduce((sum, p) => sum + Number(p.totalPrice || 0), 0);
             const availCams = cameras.filter(c => c.status === 'available').length;
@@ -2967,23 +2974,28 @@
             document.getElementById('kpiActiveRevenue').textContent = activeRev.toLocaleString();
             document.getElementById('kpiPhotoRevenue').textContent = photoRev.toLocaleString();
             document.getElementById('kpiPhotoCount').textContent = photographerBookings.length;
-            document.getElementById('kpiActiveCount').textContent = activeRentals.length;
+            document.getElementById('kpiActiveCount').textContent = ongoingRentals.length;
             document.getElementById('kpiAvailableCount').textContent = availCams;
             document.getElementById('kpiTotalCameras').textContent = cameras.length;
 
-            // Active Rentals List
+            // Ongoing Rentals List (1. รอส่งกล้อง / 2. กำลังเช่า)
             const activeListEl = document.getElementById('activeRentalsList');
-            if (activeRentals.length === 0) {
-                activeListEl.innerHTML = `<p class="text-sm text-pastel-muted text-center py-6 bg-pastel-bg rounded-2xl">ไม่มีรายการกล้องที่ค้างอยู่ที่ลูกค้าในขณะนี้</p>`;
+            if (ongoingRentals.length === 0) {
+                activeListEl.innerHTML = `<p class="text-sm text-pastel-muted text-center py-6 bg-pastel-bg rounded-2xl">ไม่มีรายการคิวรอส่งหรือกำลังเช่าในขณะนี้</p>`;
             } else {
-                activeListEl.innerHTML = activeRentals.map(r => `
+                activeListEl.innerHTML = ongoingRentals.map(r => {
+                    const isPending = r.status === 'pending_delivery';
+                    return `
                     <div class="bg-pastel-bg border border-pastel-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div class="flex items-start gap-3.5">
                             <img src="${r.cameraImage || GITHUB_CANON_IXY_URL}" onerror="this.src=PINK_CANON_IXY_FALLBACK" class="w-16 h-16 rounded-xl object-contain bg-white p-1 border border-pastel-border">
                             <div class="text-xs sm:text-sm space-y-0.5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-bold text-pastel-ink text-base">${escapeHtml(r.cameraName)}</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.paymentStatus === 'paid' ? 'bg-pastel-tealLight text-pastel-teal' : 'bg-pastel-peachLight text-pastel-peach'}">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPending ? 'bg-pastel-mustard/40 text-pastel-ink' : 'bg-pastel-peachLight text-pastel-peach'}">
+                                        ${isPending ? '1. รอส่งกล้อง' : '2. กำลังเช่า'}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.paymentStatus === 'paid' ? 'bg-pastel-tealLight text-pastel-teal' : 'bg-white border border-pastel-peach/40 text-pastel-peach'}">
                                         ${r.paymentStatus === 'paid' ? 'จ่ายแล้ว' : 'ยังไม่จ่าย'}
                                     </span>
                                 </div>
@@ -2991,20 +3003,28 @@
                                 <p class="text-pastel-muted text-xs">รับ: ${r.pickupDate} (${r.pickupTime || '-'}) @ ${escapeHtml(r.pickupLocation || '-')} &rarr; คืน: <strong>${r.returnDate}</strong> (${r.returnTime || '-'}) @ ${escapeHtml(r.returnLocation || '-')}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2 self-end md:self-center">
+                        <div class="flex flex-wrap items-center gap-2 self-end md:self-center">
                             <span class="font-black text-pastel-teal text-base mr-2">฿${Number(r.totalPrice).toLocaleString()}</span>
                             ${r.slipImage ? `<button onclick="openSlipViewer('${r.id}', 'rental')" class="px-3 py-2 rounded-xl bg-white border border-pastel-teal text-pastel-teal text-xs font-bold hover:bg-pastel-tealLight"><i class="fa-solid fa-receipt mr-1"></i> ดูสลิป</button>` : ''}
+                            ${isPending ? `<button onclick="changeRentalStatus('${r.id}', 'active')" class="px-3.5 py-2 rounded-xl btn-pastel-mustard text-xs font-bold"><i class="fa-solid fa-truck-fast mr-1"></i> ส่งมอบกล้องแล้ว</button>` : ''}
                             <button onclick="openReturnModal('${r.id}')" class="px-4 py-2 rounded-xl btn-pastel-teal text-xs font-bold">
                                 <i class="fa-solid fa-camera-rotate mr-1"></i> รับคืนกล้อง
                             </button>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
 
-            // History Table
+            // History Table with 3-Status Selector
             const historyBody = document.getElementById('rentalHistoryTableBody');
-            historyBody.innerHTML = rentals.map(r => `
+            historyBody.innerHTML = rentals.map(r => {
+                const statusStyle = r.status === 'pending_delivery'
+                    ? 'bg-pastel-mustard/35 text-pastel-ink border-pastel-mustardDark'
+                    : r.status === 'active'
+                        ? 'bg-pastel-peachLight text-pastel-peach border-pastel-peach'
+                        : 'bg-pastel-tealLight text-pastel-teal border-pastel-teal';
+                return `
                 <tr>
                     <td class="py-3 px-3">
                         <p class="font-bold text-pastel-ink">${escapeHtml(r.cameraName)}</p>
@@ -3022,12 +3042,16 @@
                         ${r.slipImage ? `<button onclick="openSlipViewer('${r.id}', 'rental')" class="ml-1 underline text-[11px] text-pastel-teal font-bold">ดูสลิป</button>` : ''}
                     </td>
                     <td class="py-3 px-3">
-                        ${r.status === 'active'
-                            ? `<span class="px-2.5 py-1 rounded-full bg-pastel-peachLight text-pastel-peach text-xs font-bold">กำลังเช่า</span>`
-                            : `<span class="px-2.5 py-1 rounded-full bg-pastel-tealLight text-pastel-teal text-xs font-bold">คืนแล้ว (${r.actualReturnedDate || '-'})</span>`}
+                        <select onchange="changeRentalStatus('${r.id}', this.value)" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer focus:outline-none ${statusStyle}">
+                            <option value="pending_delivery" ${r.status === 'pending_delivery' ? 'selected' : ''}>1. รอส่งกล้อง</option>
+                            <option value="active" ${r.status === 'active' ? 'selected' : ''}>2. กำลังเช่า</option>
+                            <option value="returned" ${r.status === 'returned' ? 'selected' : ''}>3. คืนแล้ว</option>
+                        </select>
+                        ${r.status === 'returned' && r.actualReturnedDate ? `<p class="text-[10px] text-pastel-muted mt-1">คืนวันที่ ${r.actualReturnedDate}</p>` : ''}
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
 
             // Photographer Bookings Table
             const photoBody = document.getElementById('photographerBookingsTableBody');
@@ -3086,16 +3110,28 @@
 
         function executeReturnCamera() {
             const rentalId = document.getElementById('returnRentalId').value;
+            changeRentalStatus(rentalId, 'returned');
+            closeReturnModal();
+        }
+
+        function changeRentalStatus(rentalId, newStatus) {
             const rental = rentals.find(r => r.id === rentalId);
             if (!rental) return;
 
-            rental.status = 'returned';
-            rental.actualReturnedDate = formatDateISO(new Date());
+            rental.status = newStatus;
+            if (newStatus === 'returned') {
+                rental.actualReturnedDate = rental.actualReturnedDate || formatDateISO(new Date());
+            } else {
+                rental.actualReturnedDate = '';
+            }
 
             const cam = cameras.find(c => c.id === rental.cameraId);
             if (cam) {
-                const stillActive = rentals.some(r => r.cameraId === cam.id && r.status === 'active');
-                if (!stillActive) {
+                const activeItem = rentals.find(r => r.cameraId === cam.id && r.status === 'active');
+                if (activeItem) {
+                    cam.status = 'rented';
+                    cam.borrower = activeItem.borrowerName;
+                } else {
                     cam.status = 'available';
                     cam.borrower = '';
                 }
@@ -3103,8 +3139,12 @@
 
             saveData(true);
             renderAll();
-            closeReturnModal();
-            showToast('รับคืนกล้องเข้าคลังเรียบร้อยแล้ว!');
+            const labelMap = {
+                pending_delivery: '1. รอส่งกล้อง',
+                active: '2. กำลังเช่า',
+                returned: '3. คืนแล้ว'
+            };
+            showToast(`อัปเดตสถานะเป็น "${labelMap[newStatus] || newStatus}" เรียบร้อย!`);
         }
 
         function openSlipViewer(id, type = 'rental') {
@@ -3336,43 +3376,156 @@
         }
 
         async function fetchFromGoogleSheet(silent = false) {
+            const syncIcon = document.getElementById('quickSyncIcon');
+            if (syncIcon) syncIcon.classList.add('fa-spin');
+
             try {
-                const camUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=Cameras`;
-                const res = await fetch(camUrl);
-                if (!res.ok) return;
-                const text = await res.text();
-                const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S\w]+)\);/);
-                if (!jsonMatch) return;
+                const cacheBuster = Date.now();
+                const camUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=Cameras&_t=${cacheBuster}`;
+                const rentUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=Rentals&_t=${cacheBuster}`;
+                const photoUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=Photographers&_t=${cacheBuster}`;
 
-                const data = JSON.parse(jsonMatch[1]);
-                const rows = data.table?.rows || [];
-                if (rows.length > 0) {
-                    const parsedCams = rows.map(r => {
-                        const c = r.c || [];
-                        return {
-                            id: c[0]?.v || ('cam-' + Math.random().toString(36).slice(2, 7)),
-                            brand: c[1]?.v || 'Canon',
-                            model: c[2]?.v || 'Compact',
-                            color: c[3]?.v || '-',
-                            serial: c[4]?.v || '-',
-                            price: Number(c[5]?.v) || 350,
-                            socialContact: c[6]?.v || '-',
-                            status: c[7]?.v === 'rented' ? 'rented' : 'available',
-                            borrower: c[8]?.v === '-' ? '' : (c[8]?.v || ''),
-                            details: c[9]?.v || '',
-                            image: c[10]?.v || GITHUB_CANON_IXY_URL
-                        };
-                    }).filter(c => c.id && c.id !== 'ID');
+                const [camRes, rentRes, photoRes] = await Promise.all([
+                    fetch(camUrl, { cache: 'no-store' }),
+                    fetch(rentUrl, { cache: 'no-store' }).catch(() => null),
+                    fetch(photoUrl, { cache: 'no-store' }).catch(() => null)
+                ]);
 
-                    if (parsedCams.length > 0) {
-                        cameras = parsedCams;
-                        localStorage.setItem(STORAGE_KEYS.CAMERAS, JSON.stringify(cameras));
-                        renderAll();
-                        if (!silent) showToast('ซิงค์ข้อมูลจาก Google Sheet เรียบร้อย!');
+                let hasUpdated = false;
+
+                if (camRes && camRes.ok) {
+                    const text = await camRes.text();
+                    const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S\w]+)\);/);
+                    if (jsonMatch) {
+                        const data = JSON.parse(jsonMatch[1]);
+                        const rows = data.table?.rows || [];
+                        if (rows.length > 0) {
+                            const parsedCams = rows.map(r => {
+                                const c = r.c || [];
+                                return {
+                                    id: c[0]?.v || ('cam-' + Math.random().toString(36).slice(2, 7)),
+                                    brand: c[1]?.v || 'Canon',
+                                    model: c[2]?.v || 'Compact',
+                                    color: c[3]?.v || '-',
+                                    serial: c[4]?.v || '-',
+                                    price: Number(c[5]?.v) || 350,
+                                    socialContact: c[6]?.v || '-',
+                                    status: c[7]?.v === 'rented' ? 'rented' : 'available',
+                                    borrower: c[8]?.v === '-' ? '' : (c[8]?.v || ''),
+                                    details: c[9]?.v || '',
+                                    image: c[10]?.v || GITHUB_CANON_IXY_URL
+                                };
+                            }).filter(c => c.id && c.id !== 'ID');
+
+                            if (parsedCams.length > 0) {
+                                cameras = parsedCams;
+                                localStorage.setItem(STORAGE_KEYS.CAMERAS, JSON.stringify(cameras));
+                                hasUpdated = true;
+                            }
+                        }
                     }
+                }
+
+                if (rentRes && rentRes.ok) {
+                    const rentText = await rentRes.text();
+                    const rentMatch = rentText.match(/google\.visualization\.Query\.setResponse\(([\s\S\w]+)\);/);
+                    if (rentMatch) {
+                        const rentData = JSON.parse(rentMatch[1]);
+                        const rentRows = rentData.table?.rows || [];
+                        if (rentRows.length > 0) {
+                            const parsedRentals = rentRows.map(r => {
+                                const c = r.c || [];
+                                const rawStatus = String(c[17]?.v || '').trim();
+                                const mappedStatus = (rawStatus === 'pending_delivery' || rawStatus.includes('รอส่ง'))
+                                    ? 'pending_delivery'
+                                    : (rawStatus === 'returned' || rawStatus.includes('คืนแล้ว'))
+                                        ? 'returned'
+                                        : 'active';
+                                const camId = c[1]?.v || '';
+                                const matchedCam = cameras.find(item => item.id === camId);
+                                const existingLocal = rentals.find(item => item.id === c[0]?.v);
+
+                                return {
+                                    id: c[0]?.v || ('rent-' + Math.random().toString(36).slice(2, 7)),
+                                    cameraId: camId,
+                                    cameraName: c[2]?.v || 'Camera',
+                                    cameraImage: matchedCam?.image || existingLocal?.cameraImage || GITHUB_CANON_IXY_URL,
+                                    color: matchedCam?.color || existingLocal?.color || '-',
+                                    serial: c[3]?.v || '-',
+                                    borrowerName: c[4]?.v || '-',
+                                    borrowerPhone: c[5]?.v || '-',
+                                    borrowerSocial: c[6]?.v || '-',
+                                    pickupDate: String(c[7]?.f || c[7]?.v || ''),
+                                    pickupTime: String(c[8]?.f || c[8]?.v || '-'),
+                                    pickupLocation: c[9]?.v || '-',
+                                    returnDate: String(c[10]?.f || c[10]?.v || ''),
+                                    returnTime: String(c[11]?.f || c[11]?.v || '-'),
+                                    returnLocation: c[12]?.v || '-',
+                                    days: Number(c[13]?.v) || 1,
+                                    totalPrice: Number(c[14]?.v) || 0,
+                                    paymentStatus: String(c[15]?.v || '').includes('จ่ายแล้ว') ? 'paid' : 'unpaid',
+                                    slipImage: existingLocal?.slipImage || '',
+                                    status: mappedStatus,
+                                    actualReturnedDate: c[18]?.v === '-' ? '' : String(c[18]?.f || c[18]?.v || '')
+                                };
+                            }).filter(r => r.id && r.id !== 'RentalID');
+
+                            if (parsedRentals.length > 0) {
+                                rentals = parsedRentals;
+                                localStorage.setItem(STORAGE_KEYS.RENTALS, JSON.stringify(rentals));
+                                hasUpdated = true;
+                            }
+                        }
+                    }
+                }
+
+                if (photoRes && photoRes.ok) {
+                    const photoText = await photoRes.text();
+                    const photoMatch = photoText.match(/google\.visualization\.Query\.setResponse\(([\s\S\w]+)\);/);
+                    if (photoMatch) {
+                        const photoData = JSON.parse(photoMatch[1]);
+                        const photoRows = photoData.table?.rows || [];
+                        if (photoRows.length > 0) {
+                            const parsedPhotos = photoRows.map(r => {
+                                const c = r.c || [];
+                                const existingLocal = photographerBookings.find(item => item.id === c[0]?.v);
+                                return {
+                                    id: c[0]?.v || ('photo-' + Math.random().toString(36).slice(2, 7)),
+                                    customerName: c[1]?.v || '-',
+                                    customerPhone: c[2]?.v || '-',
+                                    customerSocial: c[3]?.v || '-',
+                                    packageName: c[4]?.v || '-',
+                                    eventType: c[5]?.v || '-',
+                                    shootDate: String(c[6]?.f || c[6]?.v || ''),
+                                    shootTime: String(c[7]?.f || c[7]?.v || '-'),
+                                    shootLocation: c[8]?.v || '-',
+                                    notes: c[9]?.v === '-' ? '' : (c[9]?.v || ''),
+                                    totalPrice: Number(c[10]?.v) || 0,
+                                    paymentStatus: String(c[11]?.v || '').includes('จ่ายแล้ว') ? 'paid' : 'unpaid',
+                                    slipImage: existingLocal?.slipImage || '',
+                                    status: c[13]?.v || 'confirmed'
+                                };
+                            }).filter(p => p.id && p.id !== 'BookingID');
+
+                            if (parsedPhotos.length > 0) {
+                                photographerBookings = parsedPhotos;
+                                localStorage.setItem(STORAGE_KEYS.PHOTOGRAPHERS, JSON.stringify(photographerBookings));
+                                hasUpdated = true;
+                            }
+                        }
+                    }
+                }
+
+                if (hasUpdated) {
+                    renderAll();
+                    if (!silent) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheet เรียบร้อย!');
+                } else if (!silent) {
+                    showToast('ข้อมูลเป็นปัจจุบันแล้ว', 'info');
                 }
             } catch (err) {
                 if (!silent) showToast('ไม่สามารถดึงข้อมูลจากชีตได้ กรุณาตรวจสอบสิทธิ์การแชร์ไฟล์', 'error');
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
         }
     </script>
