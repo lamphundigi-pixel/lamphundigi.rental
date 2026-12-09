@@ -480,6 +480,43 @@
                                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pastel-peach"></span> คลิกวันที่เพื่อดูรายละเอียดด้านล่าง</span>
                             </div>
                         </div>
+
+                        <!-- CALENDAR 3: MASTER PHOTOGRAPHER SCHEDULE CALENDAR -->
+                        <div class="xl:col-span-2 bg-white border border-pastel-border rounded-3xl p-5 sm:p-6 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-pastel-border">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-10 h-10 rounded-2xl bg-pastel-mustard/30 text-pastel-ink flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-aperture text-pastel-peach"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-base sm:text-lg font-bold text-pastel-ink">ปฏิทินคิวงานช่างภาพ (Photographer Calendar)</h3>
+                                        <p class="text-[11px] text-pastel-muted">แสดงสถานะคิวช่างภาพในแต่ละวัน (ว่าง / ติดคิวถ่ายภาพ) คลิกที่วันว่างเพื่อจองคิวหรือดูรายละเอียด</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 bg-pastel-cream px-3 py-1.5 rounded-2xl self-start sm:self-center">
+                                    <button type="button" onclick="changeMasterCalendarMonth(-1)" class="w-7 h-7 rounded-full bg-white hover:bg-pastel-peach hover:text-white text-pastel-peach flex items-center justify-center shadow-sm transition-colors">
+                                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                                    </button>
+                                    <span id="masterPhotoMonthLabel" class="font-bold text-xs sm:text-sm text-pastel-ink min-w-[110px] text-center">ธันวาคม 2569</span>
+                                    <button type="button" onclick="changeMasterCalendarMonth(1)" class="w-7 h-7 rounded-full bg-white hover:bg-pastel-peach hover:text-white text-pastel-peach flex items-center justify-center shadow-sm transition-colors">
+                                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-pastel-muted mb-1.5">
+                                <div class="text-pastel-peach">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div class="text-pastel-teal">ส</div>
+                            </div>
+                            <div id="masterPhotoCalendarGrid" class="grid grid-cols-7 gap-1.5">
+                                <!-- Injected by renderMasterCalendars() -->
+                            </div>
+
+                            <div class="mt-4 pt-3 border-t border-pastel-border/60 flex flex-wrap items-center justify-center gap-4 text-[11px] text-pastel-muted">
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pastel-teal"></span> ช่างภาพว่างพร้อมรับงาน</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pastel-peach"></span> มีคิวถ่ายภาพแล้ว</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pastel-mustard"></span> วันที่กำลังเลือกดู</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- SELECTED DATE DETAIL PANEL: CAMERA PHOTOS + SEPARATED JOB LISTS -->
@@ -585,6 +622,50 @@
             <!-- Package Cards -->
             <div id="photoPackageCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
                 <!-- Packages injected by JS -->
+            </div>
+
+            <!-- Photographer Availability Calendar Section (Like Camera Calendar) -->
+            <div class="bg-white border border-pastel-border rounded-3xl p-6 sm:p-8 shadow-sm mb-10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-pastel-border">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-pastel-tealLight text-pastel-teal flex items-center justify-center text-xl">
+                            <i class="fa-regular fa-calendar-days"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-pastel-teal">ปฏิทินเช็กคิวว่างช่างภาพรายวัน</h3>
+                            <p class="text-xs text-pastel-muted">คลิกเลือกวันที่ว่างบนปฏิทินเพื่อกรอกแบบฟอร์มจองคิวด้านล่างอัตโนมัติ</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-pastel-cream px-3.5 py-2 rounded-2xl self-start sm:self-center">
+                        <button type="button" onclick="changePhotoTabCalendarMonth(-1)" class="w-8 h-8 rounded-full bg-white hover:bg-pastel-teal hover:text-white text-pastel-teal flex items-center justify-center shadow-sm transition-colors">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <span id="photoTabMonthLabel" class="font-bold text-xs sm:text-sm text-pastel-ink min-w-[120px] text-center">ธันวาคม 2569</span>
+                        <button type="button" onclick="changePhotoTabCalendarMonth(1)" class="w-8 h-8 rounded-full bg-white hover:bg-pastel-teal hover:text-white text-pastel-teal flex items-center justify-center shadow-sm transition-colors">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-5 text-xs mb-4">
+                    <span class="flex items-center gap-1.5 font-bold text-pastel-teal">
+                        <span class="w-3 h-3 rounded-full bg-pastel-tealLight border border-pastel-teal"></span> ว่างพร้อมรับงาน (คลิกเลือกวันจอง)
+                    </span>
+                    <span class="flex items-center gap-1.5 font-bold text-pastel-peach">
+                        <span class="w-3 h-3 rounded-full bg-pastel-peach"></span> มีคิวถ่ายภาพแล้ว
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-pastel-muted mb-2">
+                    <div class="text-pastel-peach">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div class="text-pastel-teal">ส</div>
+                </div>
+                <div id="photoTabCalendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                    <!-- Injected by renderPhotoTabCalendar() -->
+                </div>
+
+                <div id="photoTabBookedList" class="mt-4 pt-4 border-t border-pastel-border text-xs space-y-1.5">
+                    <!-- Booked details for the month injected here -->
+                </div>
             </div>
 
             <!-- Photographer Booking Form -->
@@ -1704,6 +1785,7 @@
         let currentCalendarCameraId = null;
         let calendarViewDate = new Date();
         let masterCalendarViewDate = new Date();
+        let photoTabCalendarViewDate = new Date();
         let selectedMasterDateStr = formatDateISO(new Date());
 
         // =========================================================================
@@ -1811,6 +1893,7 @@
             renderCatalog();
             renderMasterCalendars();
             renderPhotoPackages();
+            renderPhotoTabCalendar();
             renderDashboard();
             renderAdminTable();
             updateBadges();
@@ -2149,22 +2232,27 @@
 
             const camLabelEl = document.getElementById('masterCamMonthLabel');
             const jobLabelEl = document.getElementById('masterJobMonthLabel');
+            const photoLabelEl = document.getElementById('masterPhotoMonthLabel');
             if (camLabelEl) camLabelEl.textContent = monthLabel;
             if (jobLabelEl) jobLabelEl.textContent = monthLabel;
+            if (photoLabelEl) photoLabelEl.textContent = monthLabel;
 
             const firstDay = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
 
             const camGrid = document.getElementById('masterCameraCalendarGrid');
             const jobGrid = document.getElementById('masterJobCalendarGrid');
+            const photoGrid = document.getElementById('masterPhotoCalendarGrid');
             if (!camGrid || !jobGrid) return;
 
             let camCells = '';
             let jobCells = '';
+            let photoCells = '';
 
             for (let i = 0; i < firstDay; i++) {
                 camCells += `<div class="h-20 sm:h-24 rounded-2xl bg-pastel-bg/40"></div>`;
                 jobCells += `<div class="h-20 sm:h-24 rounded-2xl bg-pastel-bg/40"></div>`;
+                photoCells += `<div class="h-20 sm:h-24 rounded-2xl bg-pastel-bg/40"></div>`;
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
@@ -2229,10 +2317,39 @@
                         </div>
                     </button>
                 `;
+
+                // Photographer Calendar cell for dateStr
+                const dayPhotos = photographerBookings.filter(p => p.shootDate === dateStr);
+                const hasPhotoBooking = dayPhotos.length > 0;
+                const photoSummaryText = hasPhotoBooking
+                    ? dayPhotos.map(p => `${p.eventType || p.packageName} (${p.shootTime || '-'})`).join(', ')
+                    : 'ว่างพร้อมรับงาน';
+
+                const photoCardStyle = isSelected
+                    ? 'bg-pastel-mustard/30 border-2 border-pastel-mustardDark shadow-xs'
+                    : hasPhotoBooking
+                        ? 'bg-pastel-peachLight/70 border border-pastel-peach/50 hover:border-pastel-peach'
+                        : 'bg-pastel-tealLight/50 border border-pastel-teal/25 hover:border-pastel-teal';
+
+                photoCells += `
+                    <button type="button" onclick="selectMasterCalendarDate('${dateStr}', true, 'job')"
+                            class="h-20 sm:h-24 p-1.5 sm:p-2 rounded-2xl text-left flex flex-col justify-between transition-all ${photoCardStyle}">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-xs sm:text-sm font-bold text-pastel-ink">${day}</span>
+                            <span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white/90 ${hasPhotoBooking ? 'text-pastel-peach' : 'text-pastel-teal'}">
+                                ${hasPhotoBooking ? `ติดคิว ${dayPhotos.length}` : 'ว่าง'}
+                            </span>
+                        </div>
+                        <p class="text-[9px] sm:text-[10px] leading-tight line-clamp-2 font-semibold ${hasPhotoBooking ? 'text-pastel-peach' : 'text-pastel-teal'}">
+                            ${escapeHtml(photoSummaryText)}
+                        </p>
+                    </button>
+                `;
             }
 
             camGrid.innerHTML = camCells;
             jobGrid.innerHTML = jobCells;
+            if (photoGrid) photoGrid.innerHTML = photoCells;
             renderSelectedMasterDateDetails();
         }
 
@@ -2703,73 +2820,82 @@
             showToast(`เลือกแพ็กเกจ "${pkg.title}" แล้ว`, 'info');
         }
 
-        function openPhotoPackagesEditor() {
-            const list = document.getElementById('photoPackageEditorList');
-            if (!list) return;
-            list.innerHTML = photoPackages.map((pkg, idx) => `
-                <div class="bg-pastel-bg border border-pastel-border rounded-2xl p-4 space-y-3">
-                    <p class="text-xs font-bold text-pastel-peach">แพ็กเกจที่ ${idx + 1}</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ป้ายกำกับ</label>
-                            <input type="text" id="editPkgBadge_${idx}" value="${escapeHtml(pkg.badge)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ชื่องาน / แพ็กเกจ</label>
-                            <input type="text" id="editPkgTitle_${idx}" value="${escapeHtml(pkg.title)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-pastel-ink mb-1">ค่าจ้าง (บาท)</label>
-                            <input type="number" id="editPkgPrice_${idx}" value="${pkg.price}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs font-bold text-pastel-teal">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-pastel-ink mb-1">รายละเอียดแพ็กเกจ</label>
-                        <input type="text" id="editPkgDesc_${idx}" value="${escapeHtml(pkg.description)}" class="w-full px-3 py-2 bg-white border border-pastel-border rounded-xl text-xs">
-                    </div>
-                </div>
-            `).join('');
-
-            document.getElementById('photoPackagesEditorModal').classList.remove('hidden');
-            document.getElementById('photoPackagesEditorModal').classList.add('flex');
+        function changePhotoTabCalendarMonth(offset) {
+            photoTabCalendarViewDate = new Date(photoTabCalendarViewDate.getFullYear(), photoTabCalendarViewDate.getMonth() + offset, 1);
+            renderPhotoTabCalendar();
         }
 
-        function closePhotoPackagesEditor() {
-            document.getElementById('photoPackagesEditorModal').classList.add('hidden');
-            document.getElementById('photoPackagesEditorModal').classList.remove('flex');
+        function selectDateForPhotographerBooking(dateStr) {
+            const dateInput = document.getElementById('photoShootDate');
+            if (dateInput) dateInput.value = dateStr;
+            renderPhotoTabCalendar();
+            const formEl = document.getElementById('photographerBookingForm');
+            if (formEl) formEl.scrollIntoView({ behavior: 'smooth' });
+            showToast(`เลือกวันที่ถ่ายภาพ ${formatThaiDateLabel(dateStr)} เรียบร้อย`, 'info');
         }
 
-        function savePhotoPackagesConfig(e) {
-            e.preventDefault();
-            photoPackages = photoPackages.map((pkg, idx) => ({
-                ...pkg,
-                badge: document.getElementById(`editPkgBadge_${idx}`).value.trim() || pkg.badge,
-                title: document.getElementById(`editPkgTitle_${idx}`).value.trim() || pkg.title,
-                price: Number(document.getElementById(`editPkgPrice_${idx}`).value) || 0,
-                description: document.getElementById(`editPkgDesc_${idx}`).value.trim() || pkg.description
-            }));
-            saveData(false);
-            renderPhotoPackages();
-            closePhotoPackagesEditor();
-            showToast('บันทึกการตั้งค่าชื่องานและค่าจ้างช่างภาพเรียบร้อย!');
-        }
+        function renderPhotoTabCalendar() {
+            const grid = document.getElementById('photoTabCalendarGrid');
+            const labelEl = document.getElementById('photoTabMonthLabel');
+            const listEl = document.getElementById('photoTabBookedList');
+            if (!grid || !labelEl) return;
 
-        async function handlePhotoSlipUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            try {
-                const compressed = await compressImageToDataURL(file, 450, 0.7);
-                document.getElementById('photoSlipBase64').value = compressed;
-                document.getElementById('photoSlipPreviewImg').src = compressed;
-                document.getElementById('photoSlipFileName').textContent = file.name;
-                document.getElementById('photoSlipPrompt').classList.add('hidden');
-                document.getElementById('photoSlipPreviewBox').classList.remove('hidden');
-                document.getElementById('photoSlipPreviewBox').classList.add('flex');
+            const year = photoTabCalendarViewDate.getFullYear();
+            const month = photoTabCalendarViewDate.getMonth();
+            const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            labelEl.textContent = `${thaiMonths[month]} ${year + 543}`;
 
-                const paidRadio = document.querySelector('input[name="photoPaymentStatus"][value="paid"]');
-                if (paidRadio) paidRadio.checked = true;
-            } catch (err) {
-                showToast('ไม่สามารถอ่านไฟล์สลิปได้', 'error');
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const selectedShootDate = document.getElementById('photoShootDate')?.value || '';
+
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="h-16 sm:h-20 rounded-2xl bg-pastel-bg/40"></div>`;
+            }
+
+            const monthBookings = [];
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayBookings = photographerBookings.filter(p => p.shootDate === dateStr);
+                const hasBooking = dayBookings.length > 0;
+                const isSelected = selectedShootDate === dateStr;
+                if (hasBooking) {
+                    dayBookings.forEach(b => monthBookings.push(b));
+                }
+
+                const cellStyle = isSelected
+                    ? 'bg-pastel-mustard/35 border-2 border-pastel-mustardDark shadow-xs'
+                    : hasBooking
+                        ? 'bg-pastel-peach text-white border border-pastel-peach'
+                        : 'bg-pastel-tealLight/70 hover:bg-pastel-teal text-pastel-teal hover:text-white border border-pastel-teal/30';
+
+                html += `
+                    <button type="button" onclick="selectDateForPhotographerBooking('${dateStr}')"
+                            class="h-16 sm:h-20 p-1.5 sm:p-2 rounded-2xl text-left flex flex-col justify-between transition-all ${cellStyle}">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-xs sm:text-sm font-bold">${day}</span>
+                            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full ${hasBooking ? 'bg-white/25 text-white' : 'bg-white/80 text-pastel-teal'}">
+                                ${hasBooking ? `ติดคิว ${dayBookings.length}` : 'ว่าง'}
+                            </span>
+                        </div>
+                        <p class="text-[9px] sm:text-[10px] leading-tight line-clamp-1 font-semibold">
+                            ${hasBooking ? escapeHtml(dayBookings[0].eventType || dayBookings[0].packageName) : 'คลิกจองวัน'}
+                        </p>
+                    </button>
+                `;
+            }
+            grid.innerHTML = html;
+
+            if (listEl) {
+                listEl.innerHTML = monthBookings.length === 0
+                    ? `<p class="text-pastel-muted text-center">เดือนนี้ช่างภาพยังว่างทุกวัน สามารถคลิกเลือกวันจองได้เลย</p>`
+                    : monthBookings.map(b => `
+                        <div class="px-3.5 py-2 rounded-xl bg-pastel-peachLight/60 text-pastel-ink font-semibold flex flex-wrap items-center justify-between gap-2">
+                            <span><i class="fa-solid fa-aperture text-pastel-peach mr-1.5"></i>วันที่ ${formatThaiDateLabel(b.shootDate)} (${escapeHtml(b.shootTime)}) : <strong>${escapeHtml(b.eventType || b.packageName)}</strong></span>
+                            <span class="text-[11px] text-pastel-muted">สถานที่: ${escapeHtml(b.shootLocation)}</span>
+                        </div>
+                    `).join('');
             }
         }
 
