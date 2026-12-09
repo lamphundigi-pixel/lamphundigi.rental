@@ -1780,6 +1780,8 @@
         let photographerBookings = [];
         let customJobs = [];
         let photoPackages = [];
+        let isSyncingWrite = false;
+        let lastWriteTimestamp = 0;
 
         // Calendar State
         let currentCalendarCameraId = null;
@@ -1825,23 +1827,17 @@
 
         function loadData() {
             try {
-                let storedCams = localStorage.getItem(STORAGE_KEYS.CAMERAS);
-                let storedRentals = localStorage.getItem(STORAGE_KEYS.RENTALS);
+                // Clean up old legacy keys so stale cameras never resurrect
+                LEGACY_STORAGE_KEYS.forEach(legacy => {
+                    localStorage.removeItem(legacy.cam);
+                    localStorage.removeItem(legacy.rent);
+                });
+
+                const storedCams = localStorage.getItem(STORAGE_KEYS.CAMERAS);
+                const storedRentals = localStorage.getItem(STORAGE_KEYS.RENTALS);
                 const storedPhotos = localStorage.getItem(STORAGE_KEYS.PHOTOGRAPHERS);
                 const storedCustomJobs = localStorage.getItem(STORAGE_KEYS.CUSTOM_JOBS);
                 const storedPackages = localStorage.getItem(STORAGE_KEYS.PHOTO_PACKAGES);
-
-                // Migrate from legacy storage keys if current storage is empty
-                if (!storedCams) {
-                    for (const legacy of LEGACY_STORAGE_KEYS) {
-                        const oldCams = localStorage.getItem(legacy.cam);
-                        if (oldCams) {
-                            storedCams = oldCams;
-                            storedRentals = storedRentals || localStorage.getItem(legacy.rent);
-                            break;
-                        }
-                    }
-                }
 
                 cameras = storedCams ? JSON.parse(storedCams) : JSON.parse(JSON.stringify(defaultCameras));
                 rentals = storedRentals ? JSON.parse(storedRentals) : JSON.parse(JSON.stringify(defaultRentals));
@@ -1849,7 +1845,7 @@
                 customJobs = storedCustomJobs ? JSON.parse(storedCustomJobs) : [];
                 photoPackages = storedPackages ? JSON.parse(storedPackages) : JSON.parse(JSON.stringify(defaultPhotoPackages));
 
-                if (!Array.isArray(cameras) || cameras.length === 0) {
+                if (!Array.isArray(cameras)) {
                     cameras = JSON.parse(JSON.stringify(defaultCameras));
                 }
                 if (!Array.isArray(rentals)) {
@@ -3500,19 +3496,26 @@
             const scriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
             if (!scriptUrl) return;
 
-            // Ensure every camera image payload fits safely inside a Google Sheet cell (< 45,000 chars)
-            const safeCameras = cameras.map(c => {
-                let safeImg = c.image || GITHUB_CANON_IXY_URL;
-                if (safeImg.length > 45000) {
-                    safeImg = GITHUB_CANON_IXY_URL;
+            isSyncingWrite = true;
+            lastWriteTimestamp = Date.now();
+
+            // Deduplicate cameras by ID and ensure image fits safely inside Google Sheet cell (< 45,000 chars)
+            const uniqueCamMap = new Map();
+            cameras.forEach(c => {
+                if (!uniqueCamMap.has(c.id)) {
+                    let safeImg = c.image || GITHUB_CANON_IXY_URL;
+                    if (safeImg.length > 45000) {
+                        safeImg = GITHUB_CANON_IXY_URL;
+                    }
+                    uniqueCamMap.set(c.id, {
+                        ...c,
+                        status: 'available',
+                        borrower: '-',
+                        image: safeImg
+                    });
                 }
-                return {
-                    ...c,
-                    status: 'available',
-                    borrower: '-',
-                    image: safeImg
-                };
             });
+            const safeCameras = Array.from(uniqueCamMap.values());
 
             try {
                 await fetch(scriptUrl, {
@@ -3527,10 +3530,19 @@
                 });
             } catch (err) {
                 console.warn('Google Sheet Sync Warning:', err);
+            } finally {
+                setTimeout(() => {
+                    isSyncingWrite = false;
+                }, 3500);
             }
         }
 
         async function fetchFromGoogleSheet(silent = false) {
+            // Skip auto-fetch immediately after a write operation to avoid overwriting fresh local changes
+            if (silent && (isSyncingWrite || Date.now() - lastWriteTimestamp < 4000)) {
+                return;
+            }
+
             const syncIcon = document.getElementById('quickSyncIcon');
             if (syncIcon) syncIcon.classList.add('fa-spin');
 
@@ -3555,85 +3567,32 @@
                         const data = JSON.parse(jsonMatch[1]);
                         const rows = data.table?.rows || [];
                         if (rows.length > 0) {
-                            const parsedCams = rows.map(r => {
+                            const seenCamIds = new Set();
+                            const parsedCams = [];
+                            rows.forEach(r => {
                                 const c = r.c || [];
-                                return {
-                                    id: c[0]?.v || ('cam-' + Math.random().toString(36).slice(2, 7)),
+                                const id = String(c[0]?.v || '').trim();
+                                if (!id || id === 'ID' || seenCamIds.has(id)) return;
+                                seenCamIds.add(id);
+                                parsedCams.push({
+                                    id,
                                     brand: c[1]?.v || 'Canon',
                                     model: c[2]?.v || 'Compact',
                                     color: c[3]?.v || '-',
                                     serial: c[4]?.v || '-',
                                     price: Number(c[5]?.v) || 350,
                                     socialContact: c[6]?.v || '-',
-                                    status: c[7]?.v === 'rented' ? 'rented' : 'available',
-                                    borrower: c[8]?.v === '-' ? '' : (c[8]?.v || ''),
+                                    status: 'available',
+                                    borrower: '',
                                     details: c[9]?.v || '',
                                     image: c[10]?.v || GITHUB_CANON_IXY_URL
-                                };
-                            }).filter(c => c.id && c.id !== 'ID');
+                                });
+                            });
 
                             if (parsedCams.length > 0) {
-                                // Merge with any local cameras that haven't finished syncing yet so nothing ever disappears
-                                const sheetIds = new Set(parsedCams.map(c => c.id));
-                                const unsyncedLocalCams = cameras.filter(c => !sheetIds.has(c.id) && !c.id.startsWith('cam-10'));
-                                cameras = [...parsedCams, ...unsyncedLocalCams];
+                                // Trust Google Sheet as the single source of truth so deleted/old cameras never resurrect
+                                cameras = parsedCams;
                                 localStorage.setItem(STORAGE_KEYS.CAMERAS, JSON.stringify(cameras));
-                                hasUpdated = true;
-                                if (unsyncedLocalCams.length > 0) {
-                                    pushToGoogleSheet();
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (rentRes && rentRes.ok) {
-                    const rentText = await rentRes.text();
-                    const rentMatch = rentText.match(/google\.visualization\.Query\.setResponse\(([\s\S\w]+)\);/);
-                    if (rentMatch) {
-                        const rentData = JSON.parse(rentMatch[1]);
-                        const rentRows = rentData.table?.rows || [];
-                        if (rentRows.length > 0) {
-                            const parsedRentals = rentRows.map(r => {
-                                const c = r.c || [];
-                                const rawStatus = String(c[17]?.v || '').trim();
-                                const mappedStatus = (rawStatus === 'pending_delivery' || rawStatus.includes('รอส่ง'))
-                                    ? 'pending_delivery'
-                                    : (rawStatus === 'returned' || rawStatus.includes('คืนแล้ว'))
-                                        ? 'returned'
-                                        : 'active';
-                                const camId = c[1]?.v || '';
-                                const matchedCam = cameras.find(item => item.id === camId);
-                                const existingLocal = rentals.find(item => item.id === c[0]?.v);
-
-                                return {
-                                    id: c[0]?.v || ('rent-' + Math.random().toString(36).slice(2, 7)),
-                                    cameraId: camId,
-                                    cameraName: c[2]?.v || 'Camera',
-                                    cameraImage: matchedCam?.image || existingLocal?.cameraImage || GITHUB_CANON_IXY_URL,
-                                    color: matchedCam?.color || existingLocal?.color || '-',
-                                    serial: c[3]?.v || '-',
-                                    borrowerName: c[4]?.v || '-',
-                                    borrowerPhone: c[5]?.v || '-',
-                                    borrowerSocial: c[6]?.v || '-',
-                                    pickupDate: String(c[7]?.f || c[7]?.v || ''),
-                                    pickupTime: String(c[8]?.f || c[8]?.v || '-'),
-                                    pickupLocation: c[9]?.v || '-',
-                                    returnDate: String(c[10]?.f || c[10]?.v || ''),
-                                    returnTime: String(c[11]?.f || c[11]?.v || '-'),
-                                    returnLocation: c[12]?.v || '-',
-                                    days: Number(c[13]?.v) || 1,
-                                    totalPrice: Number(c[14]?.v) || 0,
-                                    paymentStatus: String(c[15]?.v || '').includes('จ่ายแล้ว') ? 'paid' : 'unpaid',
-                                    slipImage: existingLocal?.slipImage || '',
-                                    status: mappedStatus,
-                                    actualReturnedDate: c[18]?.v === '-' ? '' : String(c[18]?.f || c[18]?.v || '')
-                                };
-                            }).filter(r => r.id && r.id !== 'RentalID');
-
-                            if (parsedRentals.length > 0) {
-                                rentals = parsedRentals;
-                                localStorage.setItem(STORAGE_KEYS.RENTALS, JSON.stringify(rentals));
                                 hasUpdated = true;
                             }
                         }
