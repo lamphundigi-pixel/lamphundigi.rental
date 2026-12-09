@@ -11,9 +11,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.mฟin.css">
     <!-- Lucide Icons (Clean Pastel Vector Icons to prevent missing square glyphs) -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for Dashboard Analytics (Pie, Bar, Line Charts) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <script>
         const GITHUB_CANON_IXY_URL = 'https://raw.githubusercontent.com/lamphundigi-pixel/lamphundigi.rental/main/canonixy.jpg';
@@ -849,6 +851,45 @@
                     <div>
                         <p class="text-[11px] font-bold text-pastel-muted">ยอดค่าเช่ากล้อง + ค่าจ้างช่างภาพสุทธิ</p>
                         <p class="text-lg font-black text-pastel-ink">฿<span id="barGrandTotal">0</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Analytics Dashboard Charts (Pie, Bar, Line) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                <!-- 1. Pie / Doughnut Chart: Revenue & Payment Breakdown -->
+                <div class="lg:col-span-4 bg-white border border-pastel-border rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+                    <div class="mb-3">
+                        <span class="text-[10px] font-bold text-pastel-peach uppercase tracking-wider">PIE CHART ANALYTICS</span>
+                        <h3 class="text-base sm:text-lg font-bold text-pastel-teal">สัดส่วนรายรับ (กล้อง vs ช่างภาพ)</h3>
+                        <p class="text-[11px] text-pastel-muted">เปรียบเทียบสัดส่วนรายได้แยกตามประเภทบริการ</p>
+                    </div>
+                    <div class="relative h-60 w-full flex items-center justify-center">
+                        <canvas id="dashboardPieChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2. Bar Chart: Revenue by Camera Model & Photographer -->
+                <div class="lg:col-span-4 bg-white border border-pastel-border rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+                    <div class="mb-3">
+                        <span class="text-[10px] font-bold text-pastel-teal uppercase tracking-wider">BAR CHART ANALYTICS</span>
+                        <h3 class="text-base sm:text-lg font-bold text-pastel-ink">เปรียบเทียบยอดรายรับแต่ละรุ่น</h3>
+                        <p class="text-[11px] text-pastel-muted">ยอดรายได้รวมแยกตามรุ่นกล้องและงานช่างภาพ (บาท)</p>
+                    </div>
+                    <div class="relative h-60 w-full">
+                        <canvas id="dashboardBarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3. Line Chart: Monthly Revenue Trend -->
+                <div class="lg:col-span-4 bg-white border border-pastel-border rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+                    <div class="mb-3">
+                        <span class="text-[10px] font-bold text-pastel-mustardDark uppercase tracking-wider">LINE CHART ANALYTICS</span>
+                        <h3 class="text-base sm:text-lg font-bold text-pastel-peach">กราฟเส้นแนวโน้มรายรับรายเดือน</h3>
+                        <p class="text-[11px] text-pastel-muted">แสดงยอดรายรับรวมรายเดือน (กล้อง + ช่างภาพ)</p>
+                    </div>
+                    <div class="relative h-60 w-full">
+                        <canvas id="dashboardLineChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -1816,6 +1857,9 @@
         let photoPackages = [];
         let isSyncingWrite = false;
         let lastWriteTimestamp = 0;
+        let pieChartInstance = null;
+        let barChartInstance = null;
+        let lineChartInstance = null;
 
         // Calendar State
         let currentCalendarCameraId = null;
@@ -3322,6 +3366,215 @@
                         </td>
                     </tr>
                 `).join('');
+            }
+
+            // Render Dashboard Charts (Pie, Bar, Line) synchronized with current figures
+            renderDashboardCharts(totalCamRev, photoRev, totalPaidRev, totalUnpaidRev);
+        }
+
+        function renderDashboardCharts(totalCamRev, photoRev, totalPaidRev, totalUnpaidRev) {
+            if (typeof Chart === 'undefined') return;
+
+            Chart.defaults.font.family = "'Mali', sans-serif";
+            Chart.defaults.color = '#3A4A48';
+
+            // 1. PIE CHART: Revenue Share (Camera vs Photographer)
+            const pieCanvas = document.getElementById('dashboardPieChart');
+            if (pieCanvas) {
+                if (pieChartInstance) pieChartInstance.destroy();
+                pieChartInstance = new Chart(pieCanvas, {
+                    type: 'pie',
+                    data: {
+                        labels: ['ค่าเช่ากล้องดิจิทัล', 'ค่าบริการช่างภาพ', 'ยอดค้างชำระ (Unpaid)'],
+                        datasets: [{
+                            data: [totalCamRev, photoRev, totalUnpaidRev],
+                            backgroundColor: ['#5C9892', '#F6A896', '#F7C664'],
+                            borderColor: '#FFFFFF',
+                            borderWidth: 3,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, padding: 12, font: { size: 11, weight: 'bold' } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => ` ${ctx.label}: ฿${Number(ctx.raw || 0).toLocaleString()}`
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. BAR CHART: Revenue by Camera Model & Photographer
+            const barCanvas = document.getElementById('dashboardBarChart');
+            if (barCanvas) {
+                const revenueByModelMap = new Map();
+                rentals.forEach(r => {
+                    const name = (r.cameraName || 'กล้องดิจิทัล').replace(/^Canon\s+/i, '');
+                    revenueByModelMap.set(name, (revenueByModelMap.get(name) || 0) + Number(r.totalPrice || 0));
+                });
+                if (photoRev > 0 || photographerBookings.length > 0) {
+                    revenueByModelMap.set('ช่างภาพ', photoRev);
+                }
+                if (revenueByModelMap.size === 0) {
+                    revenueByModelMap.set('ยังไม่มีข้อมูล', 0);
+                }
+
+                const barLabels = Array.from(revenueByModelMap.keys());
+                const barValues = Array.from(revenueByModelMap.values());
+                const palette = ['#5C9892', '#F6A896', '#F7C664', '#9CC3BF', '#E5B048', '#487E78'];
+
+                if (barChartInstance) barChartInstance.destroy();
+                barChartInstance = new Chart(barCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: barLabels,
+                        datasets: [{
+                            label: 'ยอดรายรับ (บาท)',
+                            data: barValues,
+                            backgroundColor: barLabels.map((_, idx) => palette[idx % palette.length]),
+                            borderRadius: 10,
+                            maxBarThickness: 38
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => ` ยอดรวม: ฿${Number(ctx.raw || 0).toLocaleString()}`
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#F1EAE4' },
+                                ticks: {
+                                    font: { size: 10 },
+                                    callback: (val) => '฿' + Number(val).toLocaleString()
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 10, weight: 'bold' } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. LINE CHART: Monthly Revenue Trend (Camera + Photographer)
+            const lineCanvas = document.getElementById('dashboardLineChart');
+            if (lineCanvas) {
+                const monthlyMap = new Map();
+                const thaiShortMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+                const addMonthAmount = (dateStr, camAmt, photoAmt) => {
+                    if (!dateStr || dateStr.length < 7) return;
+                    const ym = dateStr.slice(0, 7);
+                    if (!monthlyMap.has(ym)) {
+                        monthlyMap.set(ym, { cam: 0, photo: 0 });
+                    }
+                    const entry = monthlyMap.get(ym);
+                    entry.cam += Number(camAmt || 0);
+                    entry.photo += Number(photoAmt || 0);
+                };
+
+                rentals.forEach(r => addMonthAmount(r.pickupDate, r.totalPrice, 0));
+                photographerBookings.forEach(p => addMonthAmount(p.shootDate, 0, p.totalPrice));
+
+                if (monthlyMap.size === 0) {
+                    const nowYm = formatDateISO(new Date()).slice(0, 7);
+                    monthlyMap.set(nowYm, { cam: 0, photo: 0 });
+                }
+
+                const sortedMonths = Array.from(monthlyMap.keys()).sort();
+                const lineLabels = sortedMonths.map(ym => {
+                    const [y, m] = ym.split('-').map(Number);
+                    return `${thaiShortMonths[(m || 1) - 1]} ${String(y + 543).slice(-2)}`;
+                });
+                const camSeries = sortedMonths.map(ym => monthlyMap.get(ym).cam);
+                const photoSeries = sortedMonths.map(ym => monthlyMap.get(ym).photo);
+                const totalSeries = sortedMonths.map(ym => monthlyMap.get(ym).cam + monthlyMap.get(ym).photo);
+
+                if (lineChartInstance) lineChartInstance.destroy();
+                lineChartInstance = new Chart(lineCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: lineLabels,
+                        datasets: [
+                            {
+                                label: 'รายรับรวมสุทธิ',
+                                data: totalSeries,
+                                borderColor: '#5C9892',
+                                backgroundColor: 'rgba(92, 152, 146, 0.14)',
+                                fill: true,
+                                tension: 0.35,
+                                borderWidth: 3,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#5C9892'
+                            },
+                            {
+                                label: 'ค่าเช่ากล้อง',
+                                data: camSeries,
+                                borderColor: '#F7C664',
+                                backgroundColor: '#F7C664',
+                                tension: 0.35,
+                                borderWidth: 2,
+                                borderDash: [4, 4],
+                                pointRadius: 3
+                            },
+                            {
+                                label: 'ค่าบริการช่างภาพ',
+                                data: photoSeries,
+                                borderColor: '#F6A896',
+                                backgroundColor: '#F6A896',
+                                tension: 0.35,
+                                borderWidth: 2,
+                                pointRadius: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 10, padding: 10, font: { size: 10, weight: 'bold' } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => ` ${ctx.dataset.label}: ฿${Number(ctx.raw || 0).toLocaleString()}`
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#F1EAE4' },
+                                ticks: {
+                                    font: { size: 10 },
+                                    callback: (val) => '฿' + Number(val).toLocaleString()
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 10, weight: 'bold' } }
+                            }
+                        }
+                    }
+                });
             }
         }
 
